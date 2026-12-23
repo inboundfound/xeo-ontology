@@ -179,5 +179,8 @@ uv run --offline --no-project --python 3.12 --with rdflib --with pyshacl python 
 The test skips when `relate` is not on PATH. With Relate installed it checks the graph
 and runs the loader again in the same session. Counts must stay the same. Ben's Apollo
 email is hidden; his Smartlead record joins by the normalized profile URL. No placeholder
-email is loaded. HubSpot's `emails` fixture is empty; this loader takes messages from
-Smartlead history. The HubSpot email mappings state how another loader reads engagements.
+email is loaded. It also loads short batch sequences in order: a blank CRM name gives
+way to a later real one, a record whose address changed still finds its Person, an
+unmatched Apollo response loads nothing, and a category event judges only a reply
+received before it in its own campaign. HubSpot's `emails` fixture is empty; this loader
+takes messages from Smartlead history. The HubSpot email mappings state how another loader reads engagements.

@@ -46,9 +46,11 @@ SET resolution.method = coalesce(resolution.method, resolutionMethod)
 // 2. HubSpot contacts resolve by profile, then email, else a new party.
 UNWIND $hubspot.contacts AS row
 MERGE (rec:HUBSPOT_Contact {sourceRecordRef: 'hubspot:' + $hubspot.portalId + ':person:' + row.id})
-SET rec.sourceSystem = 'hubspot', rec.givenName = row.properties.firstname,
-    rec.familyName = row.properties.lastname,
-    rec.personName = trim(coalesce(row.properties.firstname, '') + ' ' + coalesce(row.properties.lastname, '')),
+SET rec.sourceSystem = 'hubspot',
+    rec.givenName = CASE WHEN trim(coalesce(row.properties.firstname, '')) = '' THEN null ELSE trim(row.properties.firstname) END,
+    rec.familyName = CASE WHEN trim(coalesce(row.properties.lastname, '')) = '' THEN null ELSE trim(row.properties.lastname) END,
+    rec.personName = CASE WHEN trim(coalesce(row.properties.firstname, '') + ' ' + coalesce(row.properties.lastname, '')) = '' THEN null
+        ELSE trim(coalesce(row.properties.firstname, '') + ' ' + coalesce(row.properties.lastname, '')) END,
     rec.emailAddress = CASE WHEN trim(coalesce(row.properties.email, '')) = '' THEN null ELSE toLower(trim(row.properties.email)) END, rec.jobTitle = row.properties.jobtitle,
     rec.emailVerificationStatus = CASE WHEN row.properties.hs_email_bad_address = 'true' THEN 'invalid' ELSE null END
 WITH *, split(split(toLower(trim(row.properties.hs_linkedin_url)), '?')[0], '#')[0] AS profileClean
@@ -71,8 +73,13 @@ CALL {
     WHERE rec.profileUrl IS NOT NULL AND profileRecord <> rec AND profileRecord.profileUrl = rec.profileUrl
   OPTIONAL MATCH (emailRecord)-[:REFERS_TO]->(emailParty:Person)
     WHERE rec.emailAddress IS NOT NULL AND emailRecord <> rec AND emailRecord.emailAddress = rec.emailAddress
+  // A record's address or profile can change after it resolved; the Person keeps
+  // the value it chose, so it is matched directly as well.
+  OPTIONAL MATCH (profilePerson:Person) WHERE rec.profileUrl IS NOT NULL AND profilePerson.profileUrl = rec.profileUrl
+  OPTIONAL MATCH (emailPerson:Person) WHERE rec.emailAddress IS NOT NULL AND emailPerson.emailAddress = rec.emailAddress
   WITH rec, head(collect(resolvedBefore)) AS already,
-       head(collect(profileParty)) AS byProfile, head(collect(emailParty)) AS byEmail
+       coalesce(head(collect(profileParty)), head(collect(profilePerson))) AS byProfile,
+       coalesce(head(collect(emailParty)), head(collect(emailPerson))) AS byEmail
   WITH rec, coalesce(already, byProfile, byEmail) AS found,
        CASE WHEN byProfile IS NOT NULL THEN 'profile-url-match'
             WHEN byEmail IS NOT NULL THEN 'email-match' ELSE 'created-from-record' END AS resolutionMethod
@@ -154,16 +161,21 @@ SET resolution.method = coalesce(resolution.method, resolutionMethod)
 // Apollo people. The placeholder is discarded before any identity matching.
 UNWIND $apollo.responses AS response
 WITH response.person AS row
+// An unmatched enrichment returns person: null; it has no record to keep.
+WITH row WHERE row IS NOT NULL AND row.id IS NOT NULL
 MERGE (rec:APOLLO_Person {sourceRecordRef: 'apollo:' + $apollo.account + ':person:' + row.id})
-SET rec.sourceSystem = 'apollo', rec.givenName = row.first_name, rec.familyName = row.last_name,
-    rec.personName = row.name, rec.jobTitle = row.title,
+SET rec.sourceSystem = 'apollo',
+    rec.givenName = CASE WHEN trim(coalesce(row.first_name, '')) = '' THEN null ELSE trim(row.first_name) END,
+    rec.familyName = CASE WHEN trim(coalesce(row.last_name, '')) = '' THEN null ELSE trim(row.last_name) END,
+    rec.personName = CASE WHEN trim(coalesce(row.name, '')) = '' THEN null ELSE trim(row.name) END, rec.jobTitle = row.title,
     rec.emailAddress = CASE WHEN trim(coalesce(row.email, '')) = ''
         OR toLower(trim(row.email)) = 'email_not_unlocked@domain.com'
         THEN null ELSE toLower(trim(row.email)) END,
     rec.enrichedAt = datetime($apollo.receivedAt)
 // email_status describes the address Apollo holds, and reads verified even behind
-// the placeholder. With no address revealed it describes nothing we hold: drop it.
-WITH *, toLower(trim(row.email)) = 'email_not_unlocked@domain.com' AS hidden
+// the placeholder. With no address revealed (placeholder, blank or missing) it
+// describes nothing we hold: drop it.
+WITH *, rec.emailAddress IS NULL AS hidden
 SET rec.emailVerifiedAt = CASE WHEN hidden THEN null ELSE datetime($apollo.receivedAt) END,
     rec.emailVerificationStatus = CASE WHEN hidden THEN null ELSE CASE row.email_status WHEN 'verified' THEN 'verified'
         WHEN 'extrapolated' THEN 'unverified' WHEN 'unavailable' THEN 'unavailable' ELSE null END END
@@ -187,8 +199,13 @@ CALL {
     WHERE rec.profileUrl IS NOT NULL AND profileRecord <> rec AND profileRecord.profileUrl = rec.profileUrl
   OPTIONAL MATCH (emailRecord)-[:REFERS_TO]->(emailParty:Person)
     WHERE rec.emailAddress IS NOT NULL AND emailRecord <> rec AND emailRecord.emailAddress = rec.emailAddress
+  // A record's address or profile can change after it resolved; the Person keeps
+  // the value it chose, so it is matched directly as well.
+  OPTIONAL MATCH (profilePerson:Person) WHERE rec.profileUrl IS NOT NULL AND profilePerson.profileUrl = rec.profileUrl
+  OPTIONAL MATCH (emailPerson:Person) WHERE rec.emailAddress IS NOT NULL AND emailPerson.emailAddress = rec.emailAddress
   WITH rec, head(collect(resolvedBefore)) AS already,
-       head(collect(profileParty)) AS byProfile, head(collect(emailParty)) AS byEmail
+       coalesce(head(collect(profileParty)), head(collect(profilePerson))) AS byProfile,
+       coalesce(head(collect(emailParty)), head(collect(emailPerson))) AS byEmail
   WITH rec, coalesce(already, byProfile, byEmail) AS found,
        CASE WHEN byProfile IS NOT NULL THEN 'profile-url-match'
             WHEN byEmail IS NOT NULL THEN 'email-match' ELSE 'created-from-record' END AS resolutionMethod
@@ -235,8 +252,11 @@ MERGE (person)-[:MEMBER_OF]->(org);
 // 4. Smartlead leads resolve by profile, then email. Ben joins Apollo by profile.
 UNWIND $smartlead.leads AS row
 MERGE (rec:SMARTLEAD_Lead {sourceRecordRef: 'smartlead:' + $smartlead.account + ':person:' + toString(row.id)})
-SET rec.sourceSystem = 'smartlead', rec.givenName = row.first_name, rec.familyName = row.last_name,
-    rec.personName = trim(coalesce(row.first_name, '') + ' ' + coalesce(row.last_name, '')),
+SET rec.sourceSystem = 'smartlead',
+    rec.givenName = CASE WHEN trim(coalesce(row.first_name, '')) = '' THEN null ELSE trim(row.first_name) END,
+    rec.familyName = CASE WHEN trim(coalesce(row.last_name, '')) = '' THEN null ELSE trim(row.last_name) END,
+    rec.personName = CASE WHEN trim(coalesce(row.first_name, '') + ' ' + coalesce(row.last_name, '')) = '' THEN null
+        ELSE trim(coalesce(row.first_name, '') + ' ' + coalesce(row.last_name, '')) END,
     rec.emailAddress = CASE WHEN trim(coalesce(row.email, '')) = '' THEN null ELSE toLower(trim(row.email)) END,
     rec.jobTitle = row.custom_fields.job_title
 WITH *, split(split(toLower(trim(row.linkedin_profile)), '?')[0], '#')[0] AS profileClean
@@ -259,8 +279,13 @@ CALL {
     WHERE rec.profileUrl IS NOT NULL AND profileRecord <> rec AND profileRecord.profileUrl = rec.profileUrl
   OPTIONAL MATCH (emailRecord)-[:REFERS_TO]->(emailParty:Person)
     WHERE rec.emailAddress IS NOT NULL AND emailRecord <> rec AND emailRecord.emailAddress = rec.emailAddress
+  // A record's address or profile can change after it resolved; the Person keeps
+  // the value it chose, so it is matched directly as well.
+  OPTIONAL MATCH (profilePerson:Person) WHERE rec.profileUrl IS NOT NULL AND profilePerson.profileUrl = rec.profileUrl
+  OPTIONAL MATCH (emailPerson:Person) WHERE rec.emailAddress IS NOT NULL AND emailPerson.emailAddress = rec.emailAddress
   WITH rec, head(collect(resolvedBefore)) AS already,
-       head(collect(profileParty)) AS byProfile, head(collect(emailParty)) AS byEmail
+       coalesce(head(collect(profileParty)), head(collect(profilePerson))) AS byProfile,
+       coalesce(head(collect(emailParty)), head(collect(emailPerson))) AS byEmail
   WITH rec, coalesce(already, byProfile, byEmail) AS found,
        CASE WHEN byProfile IS NOT NULL THEN 'profile-url-match'
             WHEN byEmail IS NOT NULL THEN 'email-match' ELSE 'created-from-record' END AS resolutionMethod
@@ -332,13 +357,15 @@ SET touch.sourceRecordRef = ref, touch.sourceSystem = 'smartlead',
     touch.outreachStep = toInteger(message.email_seq_number)
 MERGE (touch)-[:TOUCH_OF]->(person);
 
-// 6. A category event judges the latest inbound touch for this lead and sequence.
+// 6. A category event judges the latest inbound touch for this lead, in the
+// event's campaign, received no later than the event itself.
 UNWIND $smartlead.events AS event
 WITH event WHERE event.event_type = 'LEAD_CATEGORY_UPDATED'
 MATCH (rec:SMARTLEAD_Lead {sourceRecordRef: 'smartlead:' + $smartlead.account + ':person:' + toString(event.lead_id)})-[:REFERS_TO]->(person:Person)
-MATCH (touch:Touchpoint {touchDirection: 'inbound', outreachSequenceRef: 'smartlead:' + $smartlead.account + ':campaign:' + toString($smartlead.campaign_id)})-[:TOUCH_OF]->(person)
+MATCH (touch:Touchpoint {touchDirection: 'inbound', outreachSequenceRef: 'smartlead:' + $smartlead.account + ':campaign:' + toString(coalesce(event.campaign_id, $smartlead.campaign_id))})-[:TOUCH_OF]->(person)
 WHERE touch.sourceRecordRef IN [message IN $smartlead.history[toString(event.lead_id)] |
     'smartlead:' + $smartlead.account + ':message:' + message.message_id]
+  AND (event.receivedAt IS NULL OR touch.occurredAt <= datetime(event.receivedAt))
 WITH event, touch ORDER BY touch.occurredAt DESC, touch.id DESC
 WITH event, head(collect(touch)) AS latest
 SET latest.replyCategory = CASE coalesce(event.lead_data.category.name, event.category)

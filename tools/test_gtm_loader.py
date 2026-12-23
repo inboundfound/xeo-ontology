@@ -10,11 +10,14 @@ Paste it again to check replay counts. No APOC or database extension is needed.
 """
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent.parent
 
@@ -118,6 +121,95 @@ def run(relate: str, fixtures: str, checks: list) -> None:
         print(f'{fixtures}, load {iteration}: {len(checks)} assertions passed')
 
 
+def empty_batch() -> dict:
+    return {'hubspot': {'portalId': '3003', 'companies': [], 'contacts': [], 'emails': []},
+            'apollo': {'account': 'acct-3', 'receivedAt': '2026-12-22T12:00:00Z', 'responses': []},
+            'smartlead': {'account': 'sl-3', 'campaign_id': 7, 'receivedAt': '2026-12-23T12:00:00Z',
+                          'leads': [], 'history': {}, 'events': []}}
+
+
+def contact(record_id: str, email: str, first: str = '', last: str = '') -> dict:
+    return {'id': record_id, 'properties': {'firstname': first, 'lastname': last, 'email': email},
+            'associations': []}
+
+
+def apollo_person(record_id: str, email: str | None, name: str) -> dict:
+    first, _, last = name.partition(' ')
+    return {'person': {'id': record_id, 'first_name': first, 'last_name': last, 'name': name,
+                       'email': email, 'email_status': 'verified', 'linkedin_url': None,
+                       'organization': None}}
+
+
+def sequence_scenarios() -> list:
+    """Scenarios from the second review (2026-12-23), each a list of batches loaded in order."""
+    scenarios = []
+    # A blank CRM name does not block a later source's real name.
+    b = empty_batch()
+    b['hubspot']['contacts'] = [contact('101', 'eve@echo.example')]
+    b['apollo']['responses'] = [apollo_person('a-eve', 'eve@echo.example', 'Eve Ito')]
+    scenarios.append(('blank CRM name', [b],
+                      'MATCH (p:Person) RETURN p.personName AS name, p.givenName AS given',
+                      [{'name': 'Eve Ito', 'given': 'Eve'}]))
+    # A CRM record's address changes; a later record with the old address finds the same Person.
+    b1, b2, b3 = empty_batch(), empty_batch(), empty_batch()
+    b1['hubspot']['contacts'] = [contact('102', 'old@fern.example', 'Fay', 'Ng')]
+    b2['hubspot']['contacts'] = [contact('102', 'new@fern.example', 'Fay', 'Ng')]
+    b3['apollo']['responses'] = [apollo_person('a-fay', 'old@fern.example', 'Fay Ng')]
+    scenarios.append(('address changed after resolution', [b1, b2, b3],
+                      'MATCH (p:Person) RETURN count(p) AS n', [{'n': 1}]))
+    # An unmatched Apollo response (person: null) loads nothing and does not fail.
+    b = empty_batch()
+    b['apollo']['responses'] = [{'person': None}]
+    scenarios.append(('unmatched Apollo response', [b],
+                      'MATCH (n) RETURN count(n) AS n', [{'n': 0}]))
+    # A missing Apollo address carries no verification status.
+    b = empty_batch()
+    b['apollo']['responses'] = [apollo_person('a-gus', None, 'Gus Hale')]
+    scenarios.append(('missing Apollo address has no status', [b],
+                      'MATCH (r:APOLLO_Person) RETURN r.emailVerificationStatus AS status, r.emailVerifiedAt AS at',
+                      [{'status': None, 'at': None}]))
+    # A category event never judges a reply received after it, or one in another campaign.
+    b = empty_batch()
+    b['smartlead']['leads'] = [{'id': 5, 'first_name': 'Hal', 'last_name': 'Ivy', 'email': 'hal@iris.example',
+                                'company_name': None, 'company_url': None, 'linkedin_profile': None,
+                                'custom_fields': {}}]
+    b['smartlead']['history'] = {'5': [
+        {'type': 'REPLY', 'time': '2026-12-23T09:00:00Z', 'email_seq_number': '1', 'message_id': 'r1@iris.example'},
+        {'type': 'REPLY', 'time': '2026-12-24T09:00:00Z', 'email_seq_number': '2', 'message_id': 'r2@iris.example'}]}
+    b['smartlead']['events'] = [
+        {'event_type': 'LEAD_CATEGORY_UPDATED', 'lead_id': 5, 'category': 'Interested', 'campaign_id': 7,
+         'receivedAt': '2026-12-23T10:00:00Z'},
+        {'event_type': 'LEAD_CATEGORY_UPDATED', 'lead_id': 5, 'category': 'Not Interested', 'campaign_id': 999,
+         'receivedAt': '2026-12-25T10:00:00Z'}]
+    scenarios.append(('category judges a past reply in its campaign', [b],
+                      'MATCH (t:Touchpoint) RETURN t.outreachStep AS step, t.replyCategory AS category ORDER BY step',
+                      [{'step': 1, 'category': 'interested'}, {'step': 2, 'category': None}]))
+    return scenarios
+
+
+def run_sequences(relate: str) -> None:
+    """Load each scenario's batches in order in one :memory: session, then check one query."""
+    loader = (HERE / 'examples/gtm/load.cypher').read_text()
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, batches, query, expected in sequence_scenarios():
+            command, script = [relate, '--json', '--max-rows', '0'], ''
+            for i, batch in enumerate(batches):
+                for source, value in batch.items():
+                    path = Path(tmp) / f'{source}{i}.json'
+                    path.write_text(json.dumps(copy.deepcopy(value)))
+                    command += ['--fetch-params', f'{source}{i}={path}']
+                script += re.sub(r'\$(hubspot|apollo|smartlead)\b', lambda m: f'${m[1]}{i}', loader) + '\n'
+            command += ['query', '--database', ':memory:']
+            result = subprocess.run(command, input=script + query + ';', text=True, capture_output=True, cwd=HERE)
+            if result.returncode:
+                raise AssertionError(f'{name}: {result.stderr or result.stdout}')
+            lines = [line for line in result.stdout.splitlines() if line.strip()]
+            actual = json.loads(lines[-1]).get('data')
+            if actual != expected:
+                raise AssertionError(f'{name}: expected {expected!r}, got {actual!r}')
+            print(f'sequence: {name} holds')
+
+
 def main() -> int:
     relate = shutil.which('relate')
     if relate is None:
@@ -126,10 +218,11 @@ def main() -> int:
     try:
         run(relate, 'examples/gtm/fixtures', CHECKS)
         run(relate, 'examples/gtm/fixtures/edge', EDGE_CHECKS)
+        run_sequences(relate)
     except (ValueError, AssertionError) as exc:
         print(f'FAILED: {exc}', file=sys.stderr)
         return 1
-    print('PASSED: 2 people, 2 organizations, 4 touchpoints, 1 consent; edge cases hold; replay is idempotent')
+    print('PASSED: 2 people, 2 organizations, 4 touchpoints, 1 consent; edge cases and sequences hold; replay is idempotent')
     return 0
 
 

@@ -609,17 +609,17 @@ def cypher_graph_names(script: str) -> tuple[set[str], set[str], set[str]]:
         # Backtick-quoted names would slip past these patterns; the example uses none.
         keys.add('`backtick-quoted name`')
     # A variable starts with a letter or underscore, so a list index ([0]) is not one.
-    node = re.compile(r'(?<![\w$])\(\s*([A-Za-z_]\w*)?\s*(?::\s*(\w+))?\s*(?=[{)])')
-    rel = re.compile(r'\[\s*([A-Za-z_]\w*)?\s*(?::\s*(\w+))?\s*(?=[{\]])')
+    # A node may carry several labels, (n:A:B); every one is read.
+    node = re.compile(r'(?<![\w$])\(\s*([A-Za-z_]\w*)?((?:\s*:\s*\w+)*)\s*(?=[{)])')
+    rel = re.compile(r'\[\s*([A-Za-z_]\w*)?((?:\s*:\s*\w+)*)\s*(?=[{\]])')
     for statement in clean.split(';'):
         graph_vars, patterns = set(), []
         for pattern, found in ((node, labels), (rel, types)):
             for hit in pattern.finditer(statement):
-                var, name = hit.groups()
+                var, names = hit.groups()
                 if var:
                     graph_vars.add(var)
-                if name:
-                    found.add(name)
+                found.update(re.findall(r'\w+', names or ''))
                 patterns.append(hit.end())
         # Propagate graph aliases, never aliases of parameter/row maps.
         alias = re.compile(r'(?<![\w$.])(\b\w+|coalesce\([^()]*\)|head\(collect\(\s*\w+\s*\)\))\s+AS\s+(\w+)', re.I)
@@ -632,6 +632,12 @@ def cypher_graph_names(script: str) -> tuple[set[str], set[str], set[str]]:
                 if inputs and inputs <= graph_vars and name not in graph_vars:
                     graph_vars.add(name)
                     changed = True
+        # SET n:Label and REMOVE n:Label name labels outside a pattern. A relationship
+        # variable in brackets is a type, read above, so it is skipped here.
+        for hit in re.finditer(r'(?<![\w$.])(\w+)((?:\s*:\s*\w+)+)', statement):
+            before = statement[:hit.start()].rstrip()
+            if hit[1] in graph_vars and not before.endswith(('[', '(')):
+                labels.update(re.findall(r'\w+', hit[2]))
         # SET n = {...} and SET n += {...} write every key of the map.
         for var, body in re.findall(r'(?<![\w$.])(\w+)\s*\+?=\s*\{([^{}]*)\}', statement):
             if var in graph_vars:
@@ -659,9 +665,14 @@ def check_gtm_loader(report: Report, terms: dict) -> None:
                        ("MATCH (n:Person) WITH HEAD(COLLECT(n)) AS p SET p.probeKey = 1", 'probeKey'),
                        ("MATCH (n:Person) SET n += {probeKey: 1}", 'probeKey'),
                        ("MATCH (n:Person) SET n = {probeKey: 1}", 'probeKey'),
-                       ("MATCH (n:Person) SET n.`probeKey` = 1", '`backtick-quoted name`')):
+                       ("MATCH (n:Person) SET n.`probeKey` = 1", '`backtick-quoted name`'),
+                       ("MERGE (p:Person:ProbeLabel {probeKey: 1})", 'probeKey')):
         if key not in cypher_graph_names(probe)[2]:
             problems.append(f'gtm loader parser misses {key} in: {probe}')
+    for probe in ("MERGE (p:Person:ProbeLabel {id: 1})", "MATCH (p:Person) SET p:ProbeLabel",
+                  "MATCH (p:Person) REMOVE p : ProbeLabel"):
+        if 'ProbeLabel' not in cypher_graph_names(probe)[0]:
+            problems.append(f'gtm loader parser misses label ProbeLabel in: {probe}')
     with open(os.path.join(HERE, 'neo4j-profile.json'), encoding='utf-8') as fh:
         profile = json.load(fh)
     with open(os.path.join(HERE, 'mappings', 'README.md'), encoding='utf-8') as fh:

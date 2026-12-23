@@ -584,12 +584,19 @@ xeosh:ProfileUrlShape a sh:NodeShape ;
     sh:property [ sh:path xeo:profileUrl ;
         sh:pattern "^https://[^/?#]+(/[^?#]*[^/?#])?$" ;
         sh:message "profileUrl uses https, with no query, fragment or trailing slash."
+    ] ;
+    sh:property [ sh:path xeo:profileUrl ; sh:pattern "^https://[^/?#A-Z]+(/|$)" ;
+        sh:message "profileUrl has a lower-case host; path case is kept."
     ] .
 
 xeosh:PrimaryDomainShape a sh:NodeShape ;
     rdfs:label "primaryDomain points to a Domain" ;
     sh:targetSubjectsOf xeo:primaryDomain ;
-    sh:property [ sh:path xeo:primaryDomain ; sh:class xeo:Domain ] .
+    sh:property [ sh:path xeo:primaryDomain ; sh:class xeo:Domain ] ;
+    sh:property [ sh:path ( xeo:primaryDomain xeo:name ) ;
+        sh:not [ sh:in ( "gmail.com" "yahoo.com" "outlook.com" "hotmail.com" ) ] ;
+        sh:message "A free-mail domain is never an organization's primary domain."
+    ] .
 
 xeosh:OrganizationPrimaryDomainShape a sh:NodeShape ;
     rdfs:label "an Organization has at most one primary domain" ;
@@ -606,7 +613,9 @@ xeosh:EmailVerificationStatusShape a sh:NodeShape ;
 xeosh:TouchDirectionShape a sh:NodeShape ;
     rdfs:label "touch direction is inbound or outbound" ;
     sh:targetSubjectsOf xeo:touchDirection ;
-    sh:property [ sh:path xeo:touchDirection ; sh:in ( "outbound" "inbound" ) ] .
+    sh:property [ sh:path xeo:touchDirection ; sh:in ( "outbound" "inbound" ) ; sh:maxCount 1 ;
+        sh:message "A Touchpoint has one direction, inbound or outbound."
+    ] .
 
 xeosh:ReplyCategoryShape a sh:NodeShape ;
     rdfs:label "reply category is a reference code" ;

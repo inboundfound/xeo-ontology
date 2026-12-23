@@ -108,6 +108,10 @@
     {"id": "ex:bad-reply-category", "type": "Touchpoint", "touchDirection": "inbound", "replyCategory": "positive", "expect": "ReplyCategoryShape"},
     {"id": "ex:bad-outreach-step", "outreachStep": 0, "expect": "OutreachStepShape"},
     {"id": "ex:bad-touch-party", "touchOf": "ex:not-a-party", "expect": "TouchOfShape"},
-    {"id": "ex:bad-outbound-reply", "type": "Touchpoint", "touchDirection": "outbound", "replyCategory": "interested", "expect": "ReplyIsInboundShape"}
+    {"id": "ex:bad-outbound-reply", "type": "Touchpoint", "touchDirection": "outbound", "replyCategory": "interested", "expect": "ReplyIsInboundShape"},
+    {"id": "ex:bad-profile-host", "profileUrl": "https://WWW.LINKEDIN.COM/in/example", "expect": "ProfileUrlShape"},
+    {"id": "ex:bad-freemail-domain", "primaryDomain": "ex:domain-freemail", "expect": "PrimaryDomainShape"},
+    {"id": "ex:domain-freemail", "type": "Domain", "name": "gmail.com"},
+    {"id": "ex:bad-two-directions", "touchDirection": ["inbound", "outbound"], "expect": "TouchDirectionShape"}
   ]
 }
