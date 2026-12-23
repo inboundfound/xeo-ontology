@@ -1,0 +1,29 @@
+{
+  "account": "sl-2",
+  "campaign_id": 7,
+  "receivedAt": "2026-12-23T12:00:00Z",
+  "leads": [
+    {
+      "id": 1,
+      "first_name": "Dee",
+      "last_name": "Park",
+      "email": "dee@delta.example",
+      "company_name": "Delta Works",
+      "company_url": "https://delta.example",
+      "linkedin_profile": null,
+      "custom_fields": {}
+    },
+    {
+      "id": 2,
+      "first_name": "Dee",
+      "last_name": "Park",
+      "email": "DEE@delta.example",
+      "company_name": "Delta Works",
+      "company_url": "https://delta.example",
+      "linkedin_profile": null,
+      "custom_fields": {}
+    }
+  ],
+  "history": {},
+  "events": []
+}

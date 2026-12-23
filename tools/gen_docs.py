@@ -90,7 +90,8 @@ def render():
         rng = list(g.objects(term, RDFS.range))
         sc = list(g.objects(term, RDFS.subClassOf))
         sp = list(g.objects(term, RDFS.subPropertyOf))
-        cm = list(g.objects(term, URIRef("http://www.w3.org/2004/02/skos/core#closeMatch")))
+        # A term can have several alignments; graph iteration order is not stable.
+        cm = sorted(g.objects(term, URIRef("http://www.w3.org/2004/02/skos/core#closeMatch")), key=str)
         sa = sorted(g.objects(term, RDFS.seeAlso), key=str)
         di = list(g.objects(term, DOMAIN_INCLUDES))
         ri = list(g.objects(term, RANGE_INCLUDES))

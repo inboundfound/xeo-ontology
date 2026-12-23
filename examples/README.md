@@ -1,7 +1,7 @@
 # Examples
 
 Small instance graphs that use XEO terms. Everything in them is fictional
-(`example.com`, `example.org`, invented brands and tools). They are checked on every
+(`example.com`, `example.org`, reserved `.example` domains, invented brands and tools). They are checked on every
 push by `tools/validate.py`: each file may use only declared terms and concepts, and
 must conform to `shapes/xeo-shapes.ttl`.
 
@@ -14,6 +14,8 @@ must conform to `shapes/xeo-shapes.ttl`.
 | `experiment-arms.jsonld` | The draft experiments module: a benchmark of audit tasks, an experiment with a baseline arm and a treated arm and some of their trials, the outcome of one against the other with its interval, a vendor's claim and our check of it, and the lesson drawn and the practice it became. Loads all seven of its classes. |
 | `company-knowledge.jsonld` | The draft company knowledge module: a team that is a unit of an agency, its members, a meeting with its recording, transcript and summary, and two action items, one raised in an email kept as `schema:EmailMessage`. Loads all five of its classes. |
 | `design-review.jsonld` | The draft design module: an existing site's elements up for review, two directions proposed in one deliverable, card concepts under each, a reviewer's keep, replace, approve and shortlist decisions, and the design system built from the approved direction, with tokens (an alias, a light and a dark mode, a mode on two axes), components, a variant with its `variantValue`, a `designRecordRef` back to the design tool, a pattern, a page template and assets. Loads all ten of its classes. |
+| `gtm-parties.jsonld` | Ana's canonical party and three system records, her organization, one sent email and one reply, and Ben's recorded unsubscription. |
+| `gtm/` | Fictional HubSpot, Apollo and Smartlead fixtures, a loader for Neo4j 5 and Relate, and a Postgres sketch with field choice provenance. |
 | `invalid/broken-rules.jsonld` | One deliberately wrong node or edge per SHACL shape, each tagged with the shape it must break. The validator fails if a shape stops firing. |
 | `profiles/agency-delivery/` | Test data for the optional profile `shapes/profiles/agency-delivery.ttl`, and for nothing else: a retainer and a one-off that meet one agency's contract rules, and in `invalid/` the graphs that break them (an internal project among them, which is valid XEO). The files above are never held to a profile. |
 
@@ -150,3 +152,35 @@ Every new term in it is draft. The site, the reviewer and the colours are invent
    file as `DesignAsset`s (the old logo element is `realizedAs` the file); a button, its quiet
    `variantOf` (`variantValue` `emphasis=quiet`), the card `composedOf` the button, a news-listing `DesignPattern`, and an article
    `PageTemplate` that a news page `usesTemplate`.
+
+## What `gtm-parties.jsonld` walks through
+
+Every new term in it is draft. The people and companies are invented.
+
+1. **One person, three records.** HubSpot, Apollo and Smartlead records each `refersTo`
+   Ana. Records have no XEO type: their vendor labels belong to the implementation.
+   The edges carry the resolver's `method` and, for matches, its `confidence`.
+2. **Chosen fields.** The CRM supplies Ana's name and email. Apollo's newer title is
+   chosen. `gtm/tables.sql` shows where an implementation keeps each field's source
+   and rule. No vendor lifecycle stage, owner or score is copied to the Person.
+3. **The company.** Ana is a `memberOf` Northwind Fabrication, whose `primaryDomain`
+   points at a Domain. The runnable loader also loads Bluepeak Tooling and Ben.
+4. **Outreach and consent.** Two `Touchpoint`s with a direction, sequence and step;
+   the inbound reply has `replyCategory` `meeting_request`. The category event does
+   not say who judged it, so `outcomeJudgedBy` is absent. Ben's unsubscription is a
+   new Consent, never a change to an earlier one.
+
+`gtm/load.cypher` takes the three fixture files as parameters. Run the assertions with:
+
+```sh
+uv run --offline --no-project --python 3.12 --with rdflib --with pyshacl python tools/test_gtm_loader.py
+```
+
+The test skips when `relate` is not on PATH. With Relate installed it checks the graph
+and runs the loader again in the same session. Counts must stay the same. Ben's Apollo
+email is hidden; his Smartlead record joins by the normalized profile URL. No placeholder
+email is loaded. It also loads short batch sequences in order: a blank CRM name gives
+way to a later real one, a record whose address changed still finds its Person, an
+unmatched Apollo response loads nothing, and a category event judges only a reply
+received before it in its own campaign. HubSpot's `emails` fixture is empty; this loader
+takes messages from Smartlead history. The HubSpot email mappings state how another loader reads engagements.

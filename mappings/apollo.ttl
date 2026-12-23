@@ -1,0 +1,160 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xeo:  <https://xeoontology.org/xeo#> .
+@prefix xeos: <https://xeoontology.org/schemes#> .
+
+# --- Unreleased: CRM and GTM party layer (draft, 2026-12-23) ---
+
+# A mapping, not part of the ontology. See mappings/README.md.
+xeos:apollo a skos:ConceptScheme ;
+    skos:prefLabel "Apollo people and organizations"@en ;
+    xeo:termStatus "draft" ;
+    dct:description "Person and organization fields from People Enrichment and Get Complete Person Info. Database people and saved contacts have different ids. The placeholder email is dropped before resolution." ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" .
+
+xeos:apollo-person-id a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "id" ;
+    skos:prefLabel "id"@en ;
+    skos:definition "The Apollo database person's id."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:sourceRecordRef ;
+    skos:narrowMatch xeo:sourceRecordRef ;
+    skos:scopeNote "Write apollo:<account>:person:<id>. Distinct from contact_id, the person saved as a contact in your account."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-person-first_name a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "first_name" ;
+    skos:prefLabel "first_name"@en ;
+    skos:definition "The person's given name."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:givenName ;
+    skos:exactMatch xeo:givenName ;
+    skos:scopeNote "The value on the person object, as Apollo states it."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-person-last_name a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "last_name" ;
+    skos:prefLabel "last_name"@en ;
+    skos:definition "The person's family name."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:familyName ;
+    skos:exactMatch xeo:familyName ;
+    skos:scopeNote "The value on the person object, as Apollo states it."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-person-name a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "name" ;
+    skos:prefLabel "name"@en ;
+    skos:definition "The person's full display name."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:personName ;
+    skos:exactMatch xeo:personName ;
+    skos:scopeNote "The value on the person object, as Apollo states it."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-person-title a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "title" ;
+    skos:prefLabel "title"@en ;
+    skos:definition "The person's job title."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:jobTitle ;
+    skos:exactMatch xeo:jobTitle ;
+    skos:scopeNote "The value on the person object, as Apollo states it."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-person-email a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "email" ;
+    skos:prefLabel "email"@en ;
+    skos:definition "The person's email address."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:emailAddress ;
+    skos:closeMatch xeo:emailAddress ;
+    skos:scopeNote "closeMatch, not exactMatch, because the field is not always an address. Lower-case and trim. Get Complete Person Info returns the literal email_not_unlocked@domain.com for a person not saved as a contact. It is not null and not an address: drop it and never dedupe on it. Enrichment endpoints never return it."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-person-email_status a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "email_status" ;
+    skos:prefLabel "email_status"@en ;
+    skos:definition "Apollo's status for the address it holds."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:emailVerificationStatus ;
+    skos:closeMatch xeo:emailVerificationStatus ;
+    skos:scopeNote "The API returns verified, extrapolated or unavailable; map extrapolated to unverified. The UI also shows catch-all, unverified, update required and user-managed. It can read verified even when email is the placeholder: it then describes an address nobody was given, so a loader leaves the slot empty for that record."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23); https://knowledge.apollo.io/hc/en-us/articles/4423314404621-Understand-Email-Statuses (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-person-linkedin_url a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "linkedin_url" ;
+    skos:prefLabel "linkedin_url"@en ;
+    skos:definition "The person's LinkedIn profile URL."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:profileUrl ;
+    skos:narrowMatch xeo:profileUrl ;
+    skos:scopeNote "LinkedIn only. Normalize the URL before matching."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-organization-name a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "organization.name" ;
+    skos:prefLabel "organization.name"@en ;
+    skos:definition "The organization's name."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:name ;
+    skos:exactMatch xeo:name ;
+    skos:scopeNote "Nested in person.organization. Resolve the Organization before copying the name."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-organization-primary_domain a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "organization.primary_domain" ;
+    skos:prefLabel "organization.primary_domain"@en ;
+    skos:definition "The organization's primary domain."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:primaryDomain ;
+    skos:exactMatch xeo:primaryDomain ;
+    skos:scopeNote "Nested in person.organization. MERGE a Domain by the registrable domain and link PRIMARY_DOMAIN."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-organization-website_url a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "organization.website_url" ;
+    skos:prefLabel "organization.website_url"@en ;
+    skos:definition "The organization's website URL."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:primaryDomain ;
+    skos:relatedMatch xeo:primaryDomain ;
+    skos:scopeNote "Nested in person.organization. Reduce the URL to its registrable domain; prefer primary_domain."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:apollo-organization-linkedin_url a skos:Concept ;
+    skos:inScheme xeos:apollo ;
+    skos:notation "organization.linkedin_url" ;
+    skos:prefLabel "organization.linkedin_url"@en ;
+    skos:definition "The organization's LinkedIn page URL."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:profileUrl ;
+    skos:narrowMatch xeo:profileUrl ;
+    skos:scopeNote "Nested in person.organization. LinkedIn only. Normalize the URL."@en ;
+    dct:source "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+

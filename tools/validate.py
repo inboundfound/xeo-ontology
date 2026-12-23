@@ -49,6 +49,9 @@ projected from it disagree:
                   exactly the profile shapes it says it breaks. A profile is
                   optional: the examples in examples/ are never held to one.
 
+  6c. GTM LOADER   example graph names agree with the profile and vendor-label
+                  table; SQL columns name declared terms or implementation data.
+
 Exits non-zero on any failure.
 
 Usage:  uv run --no-project --with rdflib --with pyshacl python tools/validate.py
@@ -59,6 +62,7 @@ import glob
 import json
 import logging
 import os
+import re
 import sys
 
 from rdflib import Graph, Namespace, RDF, RDFS, OWL, URIRef
@@ -583,6 +587,133 @@ def check_profiles(report: Report, g: Graph, per_module: dict, terms: dict, conc
     report.section("profiles", problems, f"{len(paths)} optional ({'; '.join(lines)})")
 
 
+# --- 6c. gtm loader -----------------------------------------------------------
+
+
+def cypher_graph_names(script: str) -> tuple[set[str], set[str], set[str]]:
+    """Read the example's static patterns and graph property access.
+
+    This is not a Cypher grammar. It handles static labels, types and property
+    maps, named graph variables and WITH aliases (including coalesce and
+    head(collect(...))) and SET maps. It does not handle dynamic keys, dynamic
+    labels or map projections, and it reads a backtick-quoted name as a failure.
+    A CALL subquery shares its statement's scope here, which over-approximates
+    and so cannot let a key through. Keep the example in that subset. Strings
+    are masked before comments, so a URL or Message-ID cannot become syntax.
+    Parameter maps and UNWIND rows are not graph variables.
+    """
+    token = re.compile(r"'(?:\\.|''|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|//[^\n]*|/\*.*?\*/", re.S)
+    labels, types, keys = set(), set(), set()
+    clean = token.sub(lambda m: ' ' * len(m[0]), script)
+    if '`' in clean:
+        # Backtick-quoted names would slip past these patterns; the example uses none.
+        keys.add('`backtick-quoted name`')
+    # A variable starts with a letter or underscore, so a list index ([0]) is not one.
+    # A node may carry several labels, (n:A:B); every one is read.
+    node = re.compile(r'(?<![\w$])\(\s*([A-Za-z_]\w*)?((?:\s*:\s*\w+)*)\s*(?=[{)])')
+    rel = re.compile(r'\[\s*([A-Za-z_]\w*)?((?:\s*:\s*\w+)*)\s*(?=[{\]])')
+    for statement in clean.split(';'):
+        graph_vars, patterns = set(), []
+        for pattern, found in ((node, labels), (rel, types)):
+            for hit in pattern.finditer(statement):
+                var, names = hit.groups()
+                if var:
+                    graph_vars.add(var)
+                found.update(re.findall(r'\w+', names or ''))
+                patterns.append(hit.end())
+        # Propagate graph aliases, never aliases of parameter/row maps.
+        alias = re.compile(r'(?<![\w$.])(\b\w+|coalesce\([^()]*\)|head\(collect\(\s*\w+\s*\)\))\s+AS\s+(\w+)', re.I)
+        changed = True
+        while changed:
+            changed = False
+            for expression, name in alias.findall(statement):
+                inputs = {w for w in re.findall(r'\b\w+\b', expression)
+                          if w.lower() not in {'coalesce', 'head', 'collect', 'null', 'true', 'false'}}
+                if inputs and inputs <= graph_vars and name not in graph_vars:
+                    graph_vars.add(name)
+                    changed = True
+        # SET n:Label and REMOVE n:Label name labels outside a pattern. A relationship
+        # variable in brackets is a type, read above, so it is skipped here.
+        for hit in re.finditer(r'(?<![\w$.])(\w+)((?:\s*:\s*\w+)+)', statement):
+            before = statement[:hit.start()].rstrip()
+            if hit[1] in graph_vars and not before.endswith(('[', '(')):
+                labels.update(re.findall(r'\w+', hit[2]))
+        # SET n = {...} and SET n += {...} write every key of the map.
+        for var, body in re.findall(r'(?<![\w$.])(\w+)\s*\+?=\s*\{([^{}]*)\}', statement):
+            if var in graph_vars:
+                keys.update(re.findall(r'\b(\w+)\s*:', body))
+        for var, key in re.findall(r'(?<![\w$.])(\w+)\s*\.\s*(\w+)', statement):
+            if var in graph_vars:
+                keys.add(key)
+        # Each pattern ends just before its closing delimiter or property map.
+        for end in patterns:
+            if statement[end:end + 1] != '{':
+                continue
+            depth, pos = 1, end + 1
+            while pos < len(statement) and depth:
+                depth += (statement[pos] == '{') - (statement[pos] == '}')
+                pos += 1
+            keys.update(re.findall(r'\b(\w+)\s*:', statement[end + 1:pos - 1]))
+    return labels, types, keys
+
+
+def check_gtm_loader(report: Report, terms: dict) -> None:
+    problems = []
+    # The parser must catch the evasions a review found (2026-12-23).
+    for probe, key in (("MATCH (a:Person)-[r]->(b:Person) SET r.probeKey = 1", 'probeKey'),
+                       ("MATCH (n:Person) WITH coalesce(n, null) AS p SET p.probeKey = 1", 'probeKey'),
+                       ("MATCH (n:Person) WITH HEAD(COLLECT(n)) AS p SET p.probeKey = 1", 'probeKey'),
+                       ("MATCH (n:Person) SET n += {probeKey: 1}", 'probeKey'),
+                       ("MATCH (n:Person) SET n = {probeKey: 1}", 'probeKey'),
+                       ("MATCH (n:Person) SET n.`probeKey` = 1", '`backtick-quoted name`'),
+                       ("MERGE (p:Person:ProbeLabel {probeKey: 1})", 'probeKey')):
+        if key not in cypher_graph_names(probe)[2]:
+            problems.append(f'gtm loader parser misses {key} in: {probe}')
+    for probe in ("MERGE (p:Person:ProbeLabel {id: 1})", "MATCH (p:Person) SET p:ProbeLabel",
+                  "MATCH (p:Person) REMOVE p : ProbeLabel"):
+        if 'ProbeLabel' not in cypher_graph_names(probe)[0]:
+            problems.append(f'gtm loader parser misses label ProbeLabel in: {probe}')
+    with open(os.path.join(HERE, 'neo4j-profile.json'), encoding='utf-8') as fh:
+        profile = json.load(fh)
+    with open(os.path.join(HERE, 'mappings', 'README.md'), encoding='utf-8') as fh:
+        readme = fh.read()
+    # Vendor labels must be listed as table cells, not merely mentioned in prose.
+    vendor_labels = set(re.findall(r'\|\s*`([A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*)`\s*\|', readme))
+    with open(os.path.join(HERE, 'examples', 'gtm', 'load.cypher'), encoding='utf-8') as fh:
+        labels, types, keys = cypher_graph_names(fh.read())
+    for label in sorted(labels - set(profile['labels'])):
+        if not re.fullmatch(r'[A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*', label) or label not in vendor_labels:
+            problems.append(f'load.cypher: undeclared or unlisted label {label}')
+    for name in sorted(types - set(profile['relationshipTypes'])):
+        problems.append(f'load.cypher: unknown relationship type {name}')
+    for key in sorted(keys - set(profile['properties']) - {'id'}):
+        problems.append(f'load.cypher: unknown graph property key {key}')
+    with open(os.path.join(HERE, 'examples', 'gtm', 'tables.sql'), encoding='utf-8') as fh:
+        sql = fh.read()
+    for term in re.findall(r'--\s*xeo:(\w+)', sql):
+        if XEO[term] not in terms:
+            problems.append(f'tables.sql: undeclared term {term}')
+    # The sketch uses one column per line. Table constraints are not columns;
+    # this deliberately does not parse arbitrary SQL or inline CREATE TABLEs.
+    in_table, columns = False, 0
+    for number, line in enumerate(sql.splitlines(), 1):
+        if re.match(r'CREATE TABLE\s', line, re.I):
+            in_table = True
+            continue
+        if line.startswith(');'):
+            in_table = False
+        if not in_table or not re.match(r'\s+\w+\s+\w+', line):
+            continue
+        if re.match(r'\s*(CHECK|UNIQUE|FOREIGN|PRIMARY|CONSTRAINT|EXCLUDE)\b', line, re.I):
+            continue
+        columns += 1
+        if not re.search(r'--\s*(?:xeo:\w+|implementation)\s*$', line):
+            problems.append(f'tables.sql:{number}: column lacks an XEO or implementation comment')
+    report.section('gtm loader', problems,
+                   f'{len(labels)} labels, {len(types)} relationship types, {len(keys)} property keys; '
+                   f'{columns} SQL columns annotated')
+
+
 # --- 2b. modules -------------------------------------------------------------
 
 CORE = "xeo-core.ttl"
@@ -680,6 +811,7 @@ def main() -> int:
     check_generated(report)
     check_examples(report, g, per_module, terms, concepts)
     check_profiles(report, g, per_module, terms, concepts)
+    check_gtm_loader(report, terms)
     note_drafts(g, terms)
     print()
     if report.failures:

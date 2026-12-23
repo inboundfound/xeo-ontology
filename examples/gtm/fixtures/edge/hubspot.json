@@ -1,0 +1,27 @@
+{
+  "portalId": "2002",
+  "companies": [],
+  "emails": [],
+  "contacts": [
+    {
+      "id": "901",
+      "properties": {
+        "firstname": "Alice",
+        "lastname": "Lane",
+        "email": "",
+        "jobtitle": "Buyer"
+      },
+      "associations": []
+    },
+    {
+      "id": "902",
+      "properties": {
+        "firstname": "Bob",
+        "lastname": "Moss",
+        "email": "  ",
+        "jobtitle": "Planner"
+      },
+      "associations": []
+    }
+  ]
+}

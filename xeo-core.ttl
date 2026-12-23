@@ -578,12 +578,12 @@ xeo:mappingConfidence a owl:AnnotationProperty ;
 xeo:Organization a owl:Class ;
     rdfs:label "Organization" ;
     xeo:xeoLayer "entity" ;
-    dct:description "The canonical organization: one node per real organization (an agency, a brand's company, an in-house team, a customer's company), which every system's record of it (a CRM company, an ad account's owner, a billing customer) points at with refersTo. Identified by name. The owner of Websites and Brands (owns), the holder of Capabilities and the client of another Organization (holdsCapability and clientOf, in xeo-work), and a tenancy node that activates Frameworks and Playbooks. It copies no vendor's fields: what a CRM knows about the company stays on the CRM's record, which refers to this node. Its kind is a slotted-in concept (organizationKind), never a subclass." .
+    dct:description "The canonical organization: one node per real organization (an agency, a brand's company, an in-house team, a customer's company), which every system's record of it (a CRM company, an ad account's owner, a billing customer) points at with refersTo. Identified by name. The owner of Websites and Brands (owns), the holder of Capabilities and the client of another Organization (holdsCapability and clientOf, in xeo-work), and a tenancy node that activates Frameworks and Playbooks. It copies no vendor's fields: what a CRM knows about the company stays on the CRM's record, which refers to this node. Its kind is a slotted-in concept (organizationKind), never a subclass. It may carry the neutral basics (name, primaryDomain, profileUrl), each the value the implementation's survivorship rule chose from the records that refer to it. That choice is a derivation the implementation keeps per field; see examples/gtm/tables.sql." .
 
 xeo:Person a owl:Class ;
     rdfs:label "Person" ;
     xeo:xeoLayer "entity" ;
-    dct:description "The canonical person: one node per real person (a contact, a lead, a known visitor, a client's marketer, a team member), which every system's record of that person (a HubSpot contact, a Hyros lead, a SegMetrics visitor) points at with refersTo, so all of a person's representations join the same way. Its identity is a key the implementation mints; an email or a name is how a record is matched to it, not what it is. It copies no vendor's fields: a lifecycle stage, an owner or a source channel stays on the system's record that refers to it." .
+    dct:description "The canonical person: one node per real person (a contact, a lead, a known visitor, a client's marketer, a team member), which every system's record of that person (a HubSpot contact, a Hyros lead, a SegMetrics visitor) points at with refersTo, so all of a person's representations join the same way. Its identity is a key the implementation mints; an email or a name is how a record is matched to it, not what it is. It copies no vendor's fields: a lifecycle stage, an owner or a source channel stays on the system's record that refers to it. It may carry the neutral contact basics (personName, givenName, familyName, emailAddress, jobTitle, profileUrl, emailVerificationStatus), each the value the implementation's survivorship rule chose from the records that refer to it. That choice is a derivation the implementation keeps per field; see examples/gtm/tables.sql." .
 
 xeo:owns a owl:ObjectProperty ;
     rdfs:label "owns" ;
@@ -602,7 +602,7 @@ xeo:refersTo a owl:ObjectProperty ;
     rdfs:label "refers to" ;
     xeo:xeoLayer "derivation" ;
     xeo:rangeIncludes xeo:Person , xeo:Organization ;
-    dct:description "From a system's record of a party to the canonical Person or Organization it represents: a HubSpot contact or company, a Hyros lead, a SegMetrics visitor. Many records may refer to one canonical node; a record refers to one. A derivation, because matching a record to a real party is a resolution two resolvers can make differently. It carries method, which says how the match was made: system-key:<key> where the systems share a key (a vendor id carried across an integration, the strongest match and as good as recorded), email-match or name-match where values were compared, manual where a person linked them; and confidence where the method reports one. Domain left open: the record is a vendor-labelled node, and a vendor label is never an XEO term. Range left open across Person and Organization." .
+    dct:description "From a system's record of a party to the canonical Person or Organization it represents: a HubSpot contact or company, a Hyros lead, a SegMetrics visitor. Many records may refer to one canonical node; a record refers to one. A derivation, because matching a record to a real party is a resolution two resolvers can make differently. It carries method, which says how the match was made: system-key:<key> where the systems share a key (a vendor id carried across an integration, the strongest match and as good as recorded), email-match or name-match where values were compared, manual where a person linked them; and confidence where the method reports one. Domain left open: the record is a vendor-labelled node, and a vendor label is never an XEO term. Range left open across Person and Organization. profile-url-match compares normalized profile URLs; domain-match matches an Organization by primaryDomain; created-from-record says no party matched, so the record founded a new one." .
 
 # --- v0.7.0 (modules, 2026-11-12) ---------------------------------------------------
 # Appended at the foot, so no line above moves. 0.7 repackages XEO so that every
@@ -1221,3 +1221,106 @@ xeo:artifactUri a owl:DatatypeProperty ;
     xeo:xeoLayer "entity" ;
     xeo:termStatus "draft" ;
     dct:description "Where the file behind a node is kept: a repository address with its path and revision, or another durable address. The place it names is the authority for the text; the graph holds the pointer. Expected on a Spec, a WorkItem and a Deliverable (work), on a HarnessComponent (agentic), and on a Compaction (agentic), where it points at the summary the compaction wrote. Domain left open across the terms listed. The sibling of datasetUri, which points at a table." .
+
+# --- Unreleased: CRM and GTM party layer (draft, 2026-12-23) ---
+
+# Neutral contact values sit on records and may be chosen for the canonical party.
+# A sourceRecordRef identifies the record; refersTo resolves the party it records.
+
+xeo:givenName a owl:DatatypeProperty ;
+    rdfs:label "given name" ;
+    rdfs:range xsd:string ;
+    xeo:domainIncludes xeo:Person ;
+    xeo:xeoLayer "entity" ;
+    xeo:termStatus "draft" ;
+    dct:description "A person's given (first) name as the record or the person states it." .
+
+xeo:familyName a owl:DatatypeProperty ;
+    rdfs:label "family name" ;
+    rdfs:range xsd:string ;
+    xeo:domainIncludes xeo:Person ;
+    xeo:xeoLayer "entity" ;
+    xeo:termStatus "draft" ;
+    dct:description "A person's family (last) name as the record or the person states it." .
+
+xeo:personName a owl:DatatypeProperty ;
+    rdfs:label "person name" ;
+    rdfs:range xsd:string ;
+    xeo:domainIncludes xeo:Person ;
+    xeo:xeoLayer "entity" ;
+    xeo:termStatus "draft" ;
+    dct:description "The full display name as written by the source. Not an identity: two people may share a name." .
+
+xeo:emailAddress a owl:DatatypeProperty ;
+    rdfs:label "email address" ;
+    rdfs:range xsd:string ;
+    xeo:xeoLayer "entity" ;
+    xeo:termStatus "draft" ;
+    dct:description "An address the party is reached at, lower-cased, as an RFC 5322 addr-spec. A Person may have several; a system's record holds the ones that system holds. A record is matched to a Person by email-match; the address is never the Person's identity. Never a vendor placeholder: Apollo's Get Complete Person Info returns email_not_unlocked@domain.com when the address is not revealed (docs.apollo.io/reference/get-complete-person-info); a loader drops it. Domain left open." .
+
+xeo:emailVerificationStatus a owl:DatatypeProperty ;
+    rdfs:label "email verification status" ;
+    rdfs:range xsd:string ;
+    xeo:xeoLayer "derivation" ;
+    xeo:termStatus "draft" ;
+    dct:description "Whether an email address is deliverable as a verifier judged it, as a code from xeos:emailVerificationStatus: verified, catch_all, unverified, invalid or unavailable. A derivation: a prospecting database's check, a verification service or a hard bounce read back made a call. emailVerifiedAt says when. On a system's record it is that system's call. A hard bounce makes it invalid." .
+
+xeo:emailVerifiedAt a owl:DatatypeProperty ;
+    rdfs:label "email verified at" ;
+    rdfs:range xsd:dateTime ;
+    xeo:xeoLayer "derivation" ;
+    xeo:termStatus "draft" ;
+    dct:description "When the verification was made, in UTC. Deliverability decays; a status without a time cannot be aged." .
+
+xeo:jobTitle a owl:DatatypeProperty ;
+    rdfs:label "job title" ;
+    rdfs:range xsd:string ;
+    xeo:domainIncludes xeo:Person ;
+    xeo:xeoLayer "observation" ;
+    xeo:termStatus "draft" ;
+    xeo:groundedIn "The source system's record of the person: a CRM contact, a prospecting database's person, the person's own form entry" ;
+    dct:description "The person's job title as the source states it, as free text. Not normalized: seniority and function codes are vendor taxonomies. On the canonical Person it is the title of the current memberOf." .
+
+xeo:profileUrl a owl:DatatypeProperty ;
+    rdfs:label "profile URL" ;
+    rdfs:range xsd:string ;
+    xeo:xeoLayer "entity" ;
+    xeo:termStatus "draft" ;
+    dct:description "The address of the party's public profile on a third-party network: a professional network such as LinkedIn, a social network or a code host. Normalized to https, lower-case host, no query, fragment or trailing slash. The network is the URL's host, so one property serves every network, with one value per network. A normalized professional-network profile is a strong match key (refersTo method profile-url-match). Domain left open: a Person or an Organization." .
+
+xeo:sourceRecordRef a owl:DatatypeProperty ;
+    rdfs:label "source record reference" ;
+    rdfs:range xsd:string ;
+    xeo:xeoLayer "entity" ;
+    xeo:termStatus "draft" ;
+    dct:description "Identity key of one record in any system that holds a record about a party or an activity: a CRM, a prospecting database, a sending tool or an enrichment provider. Written sourceSystem:tenantId:objectType:recordId (apollo:acct-1:person:5f2a). Two references are the same record when all four parts match. crmRecordRef (sales) is the case of the CRM that runs the pipeline. The key a loader merges a vendor-labelled node or a Touchpoint on." .
+
+xeo:sourceSystem a owl:DatatypeProperty ;
+    rdfs:label "source system" ;
+    rdfs:range xsd:string ;
+    xeo:xeoLayer "entity" ;
+    xeo:termStatus "draft" ;
+    dct:description "Which product holds the record a sourceRecordRef points at, as a code from xeos:sourceSystem (hubspot, salesforce, apollo, smartlead and others). The first part of the pointer, stated on its own so records can be filtered by system." .
+
+xeo:enrichedAt a owl:DatatypeProperty ;
+    rdfs:label "enriched at" ;
+    rdfs:range xsd:dateTime ;
+    xeo:xeoLayer "observation" ;
+    xeo:termStatus "draft" ;
+    xeo:groundedIn "The data provider's API response (the time the loader received it)" ;
+    dct:description "When a data provider (a prospecting database, an enrichment service or a verifier) last returned data for this record, in UTC. On the provider's record of the party." .
+
+xeo:primaryDomain a owl:ObjectProperty ;
+    rdfs:label "primary domain" ;
+    rdfs:domain xeo:Organization ;
+    rdfs:range xeo:Domain ;
+    xeo:xeoLayer "entity" ;
+    xeo:termStatus "draft" ;
+    dct:description "The registrable domain of the Organization's main website and work email, computed from a URL or address with the public suffix list, like onDomain. Joins a CRM company to the SEO and AI-visibility graph, which keys competitors and references by Domain. A free-mail domain such as gmail.com is never an Organization's primaryDomain. One per Organization." .
+
+xeo:memberOf a owl:ObjectProperty ;
+    rdfs:label "member of" ;
+    rdfs:domain xeo:Person ; rdfs:range xeo:Organization ;
+    xeo:xeoLayer "entity" ;
+    xeo:termStatus "draft" ;
+    dct:description "A Person belongs to this Organization (core): works there, or sits in that team. Membership in the working sense, not a contract. Carries startedAt and endedAt where the dates are known; a past membership is kept with its end, not deleted. W3C ORG's memberOf. A CRM contact's company is a memberOf; jobTitle on the Person says what they do there." .

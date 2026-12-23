@@ -1,0 +1,94 @@
+{
+  "account": "sl-1",
+  "campaign_id": 4242,
+  "receivedAt": "2026-12-23T12:00:00Z",
+  "leads": [
+    {
+      "id": 301,
+      "email": "ana.reyes@northwindfab.example",
+      "first_name": "Ana",
+      "last_name": "Reyes",
+      "company_name": "Northwind Fabrication",
+      "company_url": "https://www.northwindfab.example:443/about",
+      "website": "https://northwindfab.example",
+      "linkedin_profile": "https://www.linkedin.com/in/ana-reyes-example/",
+      "custom_fields": {
+        "job_title": "Controller"
+      },
+      "is_unsubscribed": false
+    },
+    {
+      "id": 302,
+      "email": "ben.okafor@bluepeak.example",
+      "first_name": "Ben",
+      "last_name": "Okafor",
+      "company_name": "Bluepeak Tooling",
+      "company_url": "https://www.bluepeak.example/",
+      "website": "https://bluepeak.example",
+      "linkedin_profile": "https://WWW.LINKEDIN.COM/in/ben-okafor-example/?source=fictional",
+      "custom_fields": {
+        "job_title": "Operations Director"
+      },
+      "is_unsubscribed": true
+    }
+  ],
+  "history": {
+    "301": [
+      {
+        "type": "SENT",
+        "time": "2026-12-23T09:00:00Z",
+        "email_seq_number": "1",
+        "message_id": "ana-1@example.com"
+      },
+      {
+        "type": "REPLY",
+        "time": "2026-12-23T10:00:00Z",
+        "email_seq_number": "1",
+        "message_id": "ana-reply@example.com"
+      }
+    ],
+    "302": [
+      {
+        "type": "SENT",
+        "time": "2026-12-23T09:00:00Z",
+        "email_seq_number": "1",
+        "message_id": "ben-1@example.com"
+      },
+      {
+        "type": "SENT",
+        "time": "2026-12-23T11:00:00Z",
+        "email_seq_number": "2",
+        "message_id": "ben-2@example.com"
+      }
+    ]
+  },
+  "events": [
+    {
+      "event_type": "LEAD_CATEGORY_UPDATED",
+      "lead_id": 301,
+      "lead_email": "ana.reyes@northwindfab.example",
+      "lead_name": "Ana",
+      "category": "Meeting Request",
+      "lead_category_id": 5,
+      "lead_data": {
+        "email": "ana.reyes@northwindfab.example",
+        "first_name": "Ana",
+        "last_name": "Reyes",
+        "category": {
+          "name": "Meeting Request",
+          "sentiment_type": "positive"
+        }
+      },
+      "campaign_id": 4242,
+      "receivedAt": "2026-12-23T10:01:00Z"
+    },
+    {
+      "event_type": "LEAD_UNSUBSCRIBED",
+      "lead_email": "ben.okafor@bluepeak.example",
+      "lead_name": "Ben Okafor",
+      "campaign_id": 4242,
+      "unsubscribed_client_id_map": {},
+      "receivedAt": "2026-12-23T12:00:00Z"
+    }
+  ]
+}

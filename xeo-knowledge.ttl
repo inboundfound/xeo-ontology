@@ -19,7 +19,7 @@
 #   Summary - summarizes -> Transcript | Meeting | any record
 #   ActionItem - raisedIn -> Meeting | Transcript | Summary | any record
 #   ActionItem - assignedTo -> Person | Organization (core)
-#   Person - memberOf -> Organization ;  Organization - unitOf -> Organization
+#   Person - memberOf (core) -> Organization ;  Organization - unitOf -> Organization
 #
 # SCHEMA.ORG FIRST. Where schema.org already has the class, XEO mints none: a
 # message is schema:Message (an email schema:EmailMessage), a thread
@@ -42,8 +42,8 @@
 # the words. Whether a person agreed to be recorded is a Consent (core).
 #
 # A DEPARTMENT IS AN ORGANIZATION. A team or department is an Organization
-# (core) that is a unitOf another; a person belongs to one with memberOf. No
-# Role, post or reporting line is declared: job titles, and roles in the sense
+# (core) that is a unitOf another; a person belongs with memberOf (core). No
+# Role, post or reporting line is declared here: jobTitle is in core; roles in the sense
 # of "an approach to work under", are open questions.
 #
 # NOT HERE YET, and each an open question: how much authority a document carries
@@ -150,12 +150,12 @@ xeo:assignedTo a owl:ObjectProperty ;
 # --- People and units ---------------------------------------------------------------
 # W3C Organization Ontology (org:memberOf, org:unitOf), 2014.
 
-xeo:memberOf a owl:ObjectProperty ;
-    rdfs:label "member of" ;
-    rdfs:domain xeo:Person ; rdfs:range xeo:Organization ;
-    xeo:xeoLayer "entity" ;
-    xeo:termStatus "draft" ;
-    dct:description "A Person belongs to this Organization (core): works there, or sits in that team. Membership in the working sense, not a contract. Carries startedAt and endedAt where the dates are known; a past membership is kept with its end, not deleted. What the person does there is not a term yet. W3C ORG's memberOf." .
+# memberOf moved to xeo-core.ttl (unreleased, 2026-12-23).
+# The CRM layer needs it with core alone.
+# It remains draft, from Person to Organization.
+# Its declaration is at the foot of core with the neutral contact basics.
+# This comment keeps every later line in this file at its old number.
+# No membership property is declared here.
 
 xeo:unitOf a owl:ObjectProperty ;
     rdfs:label "unit of" ;

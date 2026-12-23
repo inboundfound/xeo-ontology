@@ -594,6 +594,24 @@
     "variantValue": "xeo:variantValue",
     "designRecordRef": "xeo:designRecordRef",
     "elementKind": "xeo:elementKind",
-    "designVerdict": "xeo:designVerdict"
+    "designVerdict": "xeo:designVerdict",
+
+    "givenName": "xeo:givenName",
+    "familyName": "xeo:familyName",
+    "personName": "xeo:personName",
+    "emailAddress": "xeo:emailAddress",
+    "emailVerificationStatus": "xeo:emailVerificationStatus",
+    "emailVerifiedAt": {"@id": "xeo:emailVerifiedAt", "@type": "xsd:dateTime"},
+    "jobTitle": "xeo:jobTitle",
+    "profileUrl": "xeo:profileUrl",
+    "sourceRecordRef": "xeo:sourceRecordRef",
+    "sourceSystem": "xeo:sourceSystem",
+    "enrichedAt": {"@id": "xeo:enrichedAt", "@type": "xsd:dateTime"},
+    "primaryDomain": {"@id": "xeo:primaryDomain", "@type": "@id"},
+    "touchOf": {"@id": "xeo:touchOf", "@type": "@id"},
+    "touchDirection": "xeo:touchDirection",
+    "outreachSequenceRef": "xeo:outreachSequenceRef",
+    "outreachStep": {"@id": "xeo:outreachStep", "@type": "xsd:integer"},
+    "replyCategory": "xeo:replyCategory"
   }
 }

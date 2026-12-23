@@ -93,6 +93,25 @@
     { "id": "ex:bad-token-modes", "type": "DesignToken", "name": "color.surface", "tokenType": "color", "tokenValue": "#101010", "tokenMode": ["dark", "mobile"], "expect": "DesignTokenModeShape" },
     { "id": "ex:bad-element", "type": "DesignElement", "name": "Footer", "elementKind": "navigation", "expect": "DesignElementShape" },
     { "id": "ex:bad-concept", "type": "DesignConcept", "name": "A hero", "artifactUri": "https://example.com/concepts/hero.png", "expect": "DesignConceptShape" },
-    { "id": "ex:bad-decision", "type": "DesignDecision", "designVerdict": "maybe", "expect": "DesignDecisionShape" }
+    { "id": "ex:bad-decision", "type": "DesignDecision", "designVerdict": "maybe", "expect": "DesignDecisionShape" },
+
+    {"id": "ex:bad-email", "emailAddress": "not-an-address", "expect": "EmailAddressShape"},
+    {"id": "ex:bad-email-case", "emailAddress": "ANA@example.com", "expect": "EmailAddressShape"},
+    {"id": "ex:bad-email-placeholder", "emailAddress": "email_not_unlocked@domain.com", "expect": "EmailAddressShape"},
+    {"id": "ex:bad-profile", "profileUrl": "http://www.linkedin.com/in/example/", "expect": "ProfileUrlShape"},
+    {"id": "ex:bad-primary-domain", "primaryDomain": "ex:not-a-domain", "expect": "PrimaryDomainShape"},
+    {"id": "ex:bad-primary-domain-count", "type": "Organization", "primaryDomain": ["ex:domain-one", "ex:domain-two"], "expect": "OrganizationPrimaryDomainShape"},
+    {"id": "ex:domain-one", "type": "Domain", "name": "example.org"},
+    {"id": "ex:domain-two", "type": "Domain", "name": "example.net"},
+    {"id": "ex:bad-email-status", "emailVerificationStatus": "maybe", "expect": "EmailVerificationStatusShape"},
+    {"id": "ex:bad-touch-direction", "touchDirection": "sideways", "expect": "TouchDirectionShape"},
+    {"id": "ex:bad-reply-category", "type": "Touchpoint", "touchDirection": "inbound", "replyCategory": "positive", "expect": "ReplyCategoryShape"},
+    {"id": "ex:bad-outreach-step", "outreachStep": 0, "expect": "OutreachStepShape"},
+    {"id": "ex:bad-touch-party", "touchOf": "ex:not-a-party", "expect": "TouchOfShape"},
+    {"id": "ex:bad-outbound-reply", "type": "Touchpoint", "touchDirection": "outbound", "replyCategory": "interested", "expect": "ReplyIsInboundShape"},
+    {"id": "ex:bad-profile-host", "profileUrl": "https://WWW.LINKEDIN.COM/in/example", "expect": "ProfileUrlShape"},
+    {"id": "ex:bad-freemail-domain", "primaryDomain": "ex:domain-freemail", "expect": "PrimaryDomainShape"},
+    {"id": "ex:domain-freemail", "type": "Domain", "name": "gmail.com"},
+    {"id": "ex:bad-two-directions", "touchDirection": ["inbound", "outbound"], "expect": "TouchDirectionShape"}
   ]
 }

@@ -486,7 +486,7 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
 <section id="Organization" class="term">
   <h3>Organization <span class="layer" style="--h:#718096">entity</span><span class="mod">xeo-core</span></h3>
   <code class="iri">xeo:Organization</code>
-  <p>The canonical organization: one node per real organization (an agency, a brand&#x27;s company, an in-house team, a customer&#x27;s company), which every system&#x27;s record of it (a CRM company, an ad account&#x27;s owner, a billing customer) points at with refersTo. Identified by name. The owner of Websites and Brands (owns), the holder of Capabilities and the client of another Organization (holdsCapability and clientOf, in xeo-work), and a tenancy node that activates Frameworks and Playbooks. It copies no vendor&#x27;s fields: what a CRM knows about the company stays on the CRM&#x27;s record, which refers to this node. Its kind is a slotted-in concept (organizationKind), never a subclass.</p>
+  <p>The canonical organization: one node per real organization (an agency, a brand&#x27;s company, an in-house team, a customer&#x27;s company), which every system&#x27;s record of it (a CRM company, an ad account&#x27;s owner, a billing customer) points at with refersTo. Identified by name. The owner of Websites and Brands (owns), the holder of Capabilities and the client of another Organization (holdsCapability and clientOf, in xeo-work), and a tenancy node that activates Frameworks and Playbooks. It copies no vendor&#x27;s fields: what a CRM knows about the company stays on the CRM&#x27;s record, which refers to this node. Its kind is a slotted-in concept (organizationKind), never a subclass. It may carry the neutral basics (name, primaryDomain, profileUrl), each the value the implementation&#x27;s survivorship rule chose from the records that refer to it. That choice is a derivation the implementation keeps per field; see examples/gtm/tables.sql.</p>
   
 </section>
 <section id="Outcome" class="term">
@@ -516,7 +516,7 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
 <section id="Person" class="term">
   <h3>Person <span class="layer" style="--h:#718096">entity</span><span class="mod">xeo-core</span></h3>
   <code class="iri">xeo:Person</code>
-  <p>The canonical person: one node per real person (a contact, a lead, a known visitor, a client&#x27;s marketer, a team member), which every system&#x27;s record of that person (a HubSpot contact, a Hyros lead, a SegMetrics visitor) points at with refersTo, so all of a person&#x27;s representations join the same way. Its identity is a key the implementation mints; an email or a name is how a record is matched to it, not what it is. It copies no vendor&#x27;s fields: a lifecycle stage, an owner or a source channel stays on the system&#x27;s record that refers to it.</p>
+  <p>The canonical person: one node per real person (a contact, a lead, a known visitor, a client&#x27;s marketer, a team member), which every system&#x27;s record of that person (a HubSpot contact, a Hyros lead, a SegMetrics visitor) points at with refersTo, so all of a person&#x27;s representations join the same way. Its identity is a key the implementation mints; an email or a name is how a record is matched to it, not what it is. It copies no vendor&#x27;s fields: a lifecycle stage, an owner or a source channel stays on the system&#x27;s record that refers to it. It may carry the neutral contact basics (personName, givenName, familyName, emailAddress, jobTitle, profileUrl, emailVerificationStatus), each the value the implementation&#x27;s survivorship rule chose from the records that refer to it. That choice is a derivation the implementation keeps per field; see examples/gtm/tables.sql.</p>
   
 </section>
 <section id="PipelineRollup" class="term">
@@ -699,7 +699,7 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <p>One step of implementation, small enough for one person or one agent to take: a task in a task list. It tracesTo what asked for it, a Spec or a Recommendation. artifactUri points at where it is kept. Not a Recommendation: that is the call to do something, and a WorkItem is one step of doing it.</p>
   
 </section>
-<h2 id="object-properties">Object properties <span class="n">192</span></h2>
+<h2 id="object-properties">Object properties <span class="n">194</span></h2>
 <section id="about" class="term">
   <h3>about <span class="layer" style="--h:#805AD5">derivation</span><span class="mod">xeo-core</span></h3>
   <code class="iri">xeo:about</code>
@@ -1391,9 +1391,9 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <dl><div class="row"><dt>domain</dt><dd><a href="#Experiment">xeo:Experiment</a></dd></div><div class="row"><dt>range</dt><dd><a href="#MetricTarget">xeo:MetricTarget</a></dd></div></dl>
 </section>
 <section id="memberOf" class="term">
-  <h3>member of <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-knowledge</span></h3>
+  <h3>member of <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
   <code class="iri">xeo:memberOf</code>
-  <p>A Person belongs to this Organization (core): works there, or sits in that team. Membership in the working sense, not a contract. Carries startedAt and endedAt where the dates are known; a past membership is kept with its end, not deleted. What the person does there is not a term yet. W3C ORG&#x27;s memberOf.</p>
+  <p>A Person belongs to this Organization (core): works there, or sits in that team. Membership in the working sense, not a contract. Carries startedAt and endedAt where the dates are known; a past membership is kept with its end, not deleted. W3C ORG&#x27;s memberOf. A CRM contact&#x27;s company is a memberOf; jobTitle on the Person says what they do there.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#Person">xeo:Person</a></dd></div><div class="row"><dt>range</dt><dd><a href="#Organization">xeo:Organization</a></dd></div><div class="row"><dt>closeMatch</dt><dd><a href="http://www.w3.org/ns/org#memberOf" class="ext">http://www.w3.org/ns/org#memberOf</a></dd></div></dl>
 </section>
 <section id="mentions" class="term">
@@ -1485,6 +1485,12 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <code class="iri">xeo:precedentFor</code>
   <p>An earlier Experiment judged close enough to a later one to be read as its precedent: the same tactic against a gap of the same kind, on a comparable page. Points from the earlier experiment to the later. Carries similarity and method like any similarTo edge. A candidate for supportedBy, not a substitute for it: a Recommendation that leans on a precedent says so itself, and answers for it.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#Experiment">xeo:Experiment</a></dd></div><div class="row"><dt>range</dt><dd><a href="#Experiment">xeo:Experiment</a></dd></div><div class="row"><dt>subproperty of</dt><dd><a href="#similarTo">xeo:similarTo</a></dd></div></dl>
+</section>
+<section id="primaryDomain" class="term">
+  <h3>primary domain <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:primaryDomain</code>
+  <p>The registrable domain of the Organization&#x27;s main website and work email, computed from a URL or address with the public suffix list, like onDomain. Joins a CRM company to the SEO and AI-visibility graph, which keys competitors and references by Domain. A free-mail domain such as gmail.com is never an Organization&#x27;s primaryDomain. One per Organization.</p>
+  <dl><div class="row"><dt>domain</dt><dd><a href="#Organization">xeo:Organization</a></dd></div><div class="row"><dt>range</dt><dd><a href="#Domain">xeo:Domain</a></dd></div></dl>
 </section>
 <section id="primaryMetric" class="term">
   <h3>primary metric <span class="layer" style="--h:#319795">episode</span> <span class="status">draft</span><span class="mod">xeo-experiments</span></h3>
@@ -1579,7 +1585,7 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
 <section id="refersTo" class="term">
   <h3>refers to <span class="layer" style="--h:#805AD5">derivation</span><span class="mod">xeo-core</span></h3>
   <code class="iri">xeo:refersTo</code>
-  <p>From a system&#x27;s record of a party to the canonical Person or Organization it represents: a HubSpot contact or company, a Hyros lead, a SegMetrics visitor. Many records may refer to one canonical node; a record refers to one. A derivation, because matching a record to a real party is a resolution two resolvers can make differently. It carries method, which says how the match was made: system-key:&lt;key&gt; where the systems share a key (a vendor id carried across an integration, the strongest match and as good as recorded), email-match or name-match where values were compared, manual where a person linked them; and confidence where the method reports one. Domain left open: the record is a vendor-labelled node, and a vendor label is never an XEO term. Range left open across Person and Organization.</p>
+  <p>From a system&#x27;s record of a party to the canonical Person or Organization it represents: a HubSpot contact or company, a Hyros lead, a SegMetrics visitor. Many records may refer to one canonical node; a record refers to one. A derivation, because matching a record to a real party is a resolution two resolvers can make differently. It carries method, which says how the match was made: system-key:&lt;key&gt; where the systems share a key (a vendor id carried across an integration, the strongest match and as good as recorded), email-match or name-match where values were compared, manual where a person linked them; and confidence where the method reports one. Domain left open: the record is a vendor-labelled node, and a vendor label is never an XEO term. Range left open across Person and Organization. profile-url-match compares normalized profile URLs; domain-match matches an Organization by primaryDomain; created-from-record says no party matched, so the record founded a new one.</p>
   <dl><div class="row"><dt>expected to point at</dt><dd><a href="#Organization">xeo:Organization</a> · <a href="#Person">xeo:Person</a></dd></div></dl>
 </section>
 <section id="refundsOrder" class="term">
@@ -1738,6 +1744,12 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <p>The page the Touchpoint landed on, where it was a visit or a click.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#Touchpoint">xeo:Touchpoint</a></dd></div><div class="row"><dt>range</dt><dd><a href="#URL">xeo:URL</a></dd></div><div class="row"><dt>grounded in</dt><dd>The landing URL&#x27;s query string, by the UTM convention (utm_source, utm_medium, utm_campaign, utm_term, utm_content)</dd></div></dl>
 </section>
+<section id="touchOf" class="term">
+  <h3>touch of <span class="layer" style="--h:#38A169">observation</span> <span class="status">draft</span><span class="mod">xeo-attribution</span></h3>
+  <code class="iri">xeo:touchOf</code>
+  <p>The party a Touchpoint was with, where the source names it: an email&#x27;s recipient or sender, or a call&#x27;s other party. Not a Journey: a Journey is a stitched derivation; touchOf is what the record states. Usually reached through the party&#x27;s record: the loader resolves that record&#x27;s REFERS_TO.</p>
+  <dl><div class="row"><dt>domain</dt><dd><a href="#Touchpoint">xeo:Touchpoint</a></dd></div><div class="row"><dt>expected to point at</dt><dd><a href="#Organization">xeo:Organization</a> · <a href="#Person">xeo:Person</a></dd></div><div class="row"><dt>grounded in</dt><dd>The sending tool&#x27;s or CRM&#x27;s activity record</dd></div></dl>
+</section>
 <section id="tracesTo" class="term">
   <h3>traces to <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-work</span></h3>
   <code class="iri">xeo:tracesTo</code>
@@ -1852,7 +1864,7 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <p>The Project a Spec belongs to, where the work is done under one: client work or internal work alike. A spec for work outside any Project has none.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#Spec">xeo:Spec</a></dd></div><div class="row"><dt>range</dt><dd><a href="#Project">xeo:Project</a></dd></div></dl>
 </section>
-<h2 id="datatype-properties">Datatype properties <span class="n">270</span></h2>
+<h2 id="datatype-properties">Datatype properties <span class="n">285</span></h2>
 <section id="absoluteChange" class="term">
   <h3>absolute change <span class="layer" style="--h:#805AD5">derivation</span><span class="mod">xeo-decision</span></h3>
   <code class="iri">xeo:absoluteChange</code>
@@ -2307,13 +2319,13 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <h3>CRM record reference <span class="layer" style="--h:#718096">entity</span><span class="mod">xeo-sales</span></h3>
   <code class="iri">xeo:crmRecordRef</code>
   <p>Identity key of one record in the CRM that runs a website&#x27;s pipeline, written crmSystem:crmTenantId:crmObjectType:recordId (hubspot:12345:deal:987). Two refs are the same record when all four parts match. Points at a person, organization, lead or deal record only; a form&#x27;s identifier belongs to its ConversionPoint. The join contract to the post-click world — the graph never mirrors the CRM&#x27;s schema. A value written before 0.6.0 as a bare id is still a valid string and should be completed.</p>
-  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>seeAlso</dt><dd><a href="#crmObjectType">xeo:crmObjectType</a> · <a href="#crmSystem">xeo:crmSystem</a></dd></div><div class="row"><dt>canonical store</dt><dd>crm</dd></div></dl>
+  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>subproperty of</dt><dd><a href="#sourceRecordRef">xeo:sourceRecordRef</a></dd></div><div class="row"><dt>seeAlso</dt><dd><a href="#crmObjectType">xeo:crmObjectType</a> · <a href="#crmSystem">xeo:crmSystem</a></dd></div><div class="row"><dt>canonical store</dt><dd>crm</dd></div></dl>
 </section>
 <section id="crmSystem" class="term">
   <h3>CRM system <span class="layer" style="--h:#718096">entity</span><span class="mod">xeo-sales</span></h3>
   <code class="iri">xeo:crmSystem</code>
   <p>Which CRM product holds the record a crmRecordRef points at, as a code from a slotted-in scheme (hubspot, salesforce, pipedrive, ... — xeos:crmSystem is a published reference filling). The first part of the pointer, also stated on its own so records can be filtered by system. One per pointer.</p>
-  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>canonical store</dt><dd>crm</dd></div></dl>
+  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>seeAlso</dt><dd><a href="#sourceSystem">xeo:sourceSystem</a></dd></div><div class="row"><dt>canonical store</dt><dd>crm</dd></div></dl>
 </section>
 <section id="ctr" class="term">
   <h3>CTR <span class="layer" style="--h:#38A169">observation</span><span class="mod">xeo-core</span></h3>
@@ -2459,6 +2471,24 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <p>A touchType this model gives credit to; one value per type. Absent means every type except email_open.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#AttributionModel">xeo:AttributionModel</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
 </section>
+<section id="emailAddress" class="term">
+  <h3>email address <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:emailAddress</code>
+  <p>An address the party is reached at, lower-cased, as an RFC 5322 addr-spec. A Person may have several; a system&#x27;s record holds the ones that system holds. A record is matched to a Person by email-match; the address is never the Person&#x27;s identity. Never a vendor placeholder: Apollo&#x27;s Get Complete Person Info returns email_not_unlocked@domain.com when the address is not revealed (docs.apollo.io/reference/get-complete-person-info); a loader drops it. Domain left open.</p>
+  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>closeMatch</dt><dd><a href="http://www.w3.org/2006/vcard/ns#hasEmail" class="ext">http://www.w3.org/2006/vcard/ns#hasEmail</a> · <a href="https://schema.org/email" class="ext">schema:email</a></dd></div></dl>
+</section>
+<section id="emailVerificationStatus" class="term">
+  <h3>email verification status <span class="layer" style="--h:#805AD5">derivation</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:emailVerificationStatus</code>
+  <p>Whether an email address is deliverable as a verifier judged it, as a code from xeos:emailVerificationStatus: verified, catch_all, unverified, invalid or unavailable. A derivation: a prospecting database&#x27;s check, a verification service or a hard bounce read back made a call. emailVerifiedAt says when. On a system&#x27;s record it is that system&#x27;s call. A hard bounce makes it invalid.</p>
+  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
+</section>
+<section id="emailVerifiedAt" class="term">
+  <h3>email verified at <span class="layer" style="--h:#805AD5">derivation</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:emailVerifiedAt</code>
+  <p>When the verification was made, in UTC. Deliverability decays; a status without a time cannot be aged.</p>
+  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#dateTime" class="ext">xsd:dateTime</a></dd></div></dl>
+</section>
 <section id="embeddedAt" class="term">
   <h3>embedded at <span class="layer" style="--h:#805AD5">derivation</span><span class="mod">xeo-core</span></h3>
   <code class="iri">xeo:embeddedAt</code>
@@ -2506,6 +2536,12 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <code class="iri">xeo:engagementType</code>
   <p>&#x27;retainer&#x27; or &#x27;oneoff&#x27; — the discriminator for how a contract&#x27;s scope is expressed. Optional: a Project that is not a contract of either kind has none. A retainer caps interventions per cadence period; a one-off caps them over durationDays. A Project carrying both cadence and durationDays contradicts itself.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#Project">xeo:Project</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
+</section>
+<section id="enrichedAt" class="term">
+  <h3>enriched at <span class="layer" style="--h:#38A169">observation</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:enrichedAt</code>
+  <p>When a data provider (a prospecting database, an enrichment service or a verifier) last returned data for this record, in UTC. On the provider&#x27;s record of the party.</p>
+  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#dateTime" class="ext">xsd:dateTime</a></dd></div><div class="row"><dt>grounded in</dt><dd>The data provider&#x27;s API response (the time the loader received it)</dd></div></dl>
 </section>
 <section id="enteredAt" class="term">
   <h3>entered at <span class="layer" style="--h:#319795">episode</span><span class="mod">xeo-sales</span></h3>
@@ -2561,6 +2597,12 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <p>A fingerprint of a failed tool call, so that repeats of the same failure can be counted and a retry loop seen. A derivation: what is hashed (the tool, its input, the start of the error) is the implementer&#x27;s choice, so it carries method.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#ToolCall">xeo:ToolCall</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
 </section>
+<section id="familyName" class="term">
+  <h3>family name <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:familyName</code>
+  <p>A person&#x27;s family (last) name as the record or the person states it.</p>
+  <dl><div class="row"><dt>expected on</dt><dd><a href="#Person">xeo:Person</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>closeMatch</dt><dd><a href="http://www.w3.org/2006/vcard/ns#family-name" class="ext">http://www.w3.org/2006/vcard/ns#family-name</a> · <a href="https://schema.org/familyName" class="ext">schema:familyName</a></dd></div></dl>
+</section>
 <section id="fetchedAt" class="term">
   <h3>fetched at <span class="layer" style="--h:#38A169">observation</span><span class="mod">xeo-core</span></h3>
   <code class="iri">xeo:fetchedAt</code>
@@ -2596,6 +2638,12 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <code class="iri">xeo:fromStageRef</code>
   <p>The tenant&#x27;s identifier of the stage the record left. Absent on the first entry, and where the source reports entries without what came before.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#StageTransition">xeo:StageTransition</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>canonical store</dt><dd>bigquery</dd></div></dl>
+</section>
+<section id="givenName" class="term">
+  <h3>given name <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:givenName</code>
+  <p>A person&#x27;s given (first) name as the record or the person states it.</p>
+  <dl><div class="row"><dt>expected on</dt><dd><a href="#Person">xeo:Person</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>closeMatch</dt><dd><a href="http://www.w3.org/2006/vcard/ns#given-name" class="ext">http://www.w3.org/2006/vcard/ns#given-name</a> · <a href="https://schema.org/givenName" class="ext">schema:givenName</a></dd></div></dl>
 </section>
 <section id="graderKind" class="term">
   <h3>grader kind <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-experiments</span></h3>
@@ -2668,6 +2716,12 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <code class="iri">xeo:isPrimary</code>
   <p>Marks the target the agent optimises for. At most one target per objective is primary; an objective may have none.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#MetricTarget">xeo:MetricTarget</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#boolean" class="ext">xsd:boolean</a></dd></div></dl>
+</section>
+<section id="jobTitle" class="term">
+  <h3>job title <span class="layer" style="--h:#38A169">observation</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:jobTitle</code>
+  <p>The person&#x27;s job title as the source states it, as free text. Not normalized: seniority and function codes are vendor taxonomies. On the canonical Person it is the title of the current memberOf.</p>
+  <dl><div class="row"><dt>expected on</dt><dd><a href="#Person">xeo:Person</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>closeMatch</dt><dd><a href="http://www.w3.org/2006/vcard/ns#title" class="ext">http://www.w3.org/2006/vcard/ns#title</a> · <a href="https://schema.org/jobTitle" class="ext">schema:jobTitle</a></dd></div><div class="row"><dt>grounded in</dt><dd>The source system&#x27;s record of the person: a CRM contact, a prospecting database&#x27;s person, the person&#x27;s own form entry</dd></div></dl>
 </section>
 <section id="lastSeenAt" class="term">
   <h3>last seen at <span class="layer" style="--h:#38A169">observation</span><span class="mod">xeo-core</span></h3>
@@ -2864,14 +2918,26 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
 <section id="outcomeJudgedBy" class="term">
   <h3>outcome judged by <span class="layer" style="--h:#DD6B20">interpretation</span><span class="mod">xeo-attribution</span></h3>
   <code class="iri">xeo:outcomeJudgedBy</code>
-  <p>Who judged a callOutcome: person, rule or ai (xeos:outcomeJudgedBy).</p>
-  <dl><div class="row"><dt>expected on</dt><dd><a href="#BookedMeeting">xeo:BookedMeeting</a> · <a href="#Call">xeo:Call</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
+  <p>Who judged a callOutcome: person, rule or ai (xeos:outcomeJudgedBy). Also who judged a replyCategory on an inbound Touchpoint; absent where unknown.</p>
+  <dl><div class="row"><dt>expected on</dt><dd><a href="#BookedMeeting">xeo:BookedMeeting</a> · <a href="#Call">xeo:Call</a> · <a href="#Touchpoint">xeo:Touchpoint</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
 </section>
 <section id="outputTokens" class="term">
   <h3>output tokens <span class="layer" style="--h:#38A169">observation</span> <span class="status">draft</span><span class="mod">xeo-agentic</span></h3>
   <code class="iri">xeo:outputTokens</code>
   <p>Tokens one model call generated, reasoning included. Never negative.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#ModelCall">xeo:ModelCall</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#integer" class="ext">xsd:integer</a></dd></div><div class="row"><dt>grounded in</dt><dd>OpenTelemetry GenAI semantic conventions, gen_ai.usage.output_tokens (status: Development) · the provider&#x27;s usage contract</dd></div></dl>
+</section>
+<section id="outreachSequenceRef" class="term">
+  <h3>outreach sequence reference <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-attribution</span></h3>
+  <code class="iri">xeo:outreachSequenceRef</code>
+  <p>Identity-key pointer to the automated outreach sequence a message was sent from, in the sending tool: a Smartlead campaign, an Apollo or HubSpot sequence. A pointer only. Not Campaign (delivery work) or marketingCampaignRef (a CRM marketing programme).</p>
+  <dl><div class="row"><dt>expected on</dt><dd><a href="#Touchpoint">xeo:Touchpoint</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
+</section>
+<section id="outreachStep" class="term">
+  <h3>outreach step <span class="layer" style="--h:#38A169">observation</span> <span class="status">draft</span><span class="mod">xeo-attribution</span></h3>
+  <code class="iri">xeo:outreachStep</code>
+  <p>Which step of the sequence the message was, from 1.</p>
+  <dl><div class="row"><dt>expected on</dt><dd><a href="#Touchpoint">xeo:Touchpoint</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#integer" class="ext">xsd:integer</a></dd></div><div class="row"><dt>grounded in</dt><dd>The sending tool&#x27;s message record</dd></div></dl>
 </section>
 <section id="ownerRef" class="term">
   <h3>owner reference <span class="layer" style="--h:#718096">entity</span><span class="mod">xeo-sales</span></h3>
@@ -2921,6 +2987,12 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <p>First day of a rollup window: a calendar date, in the source&#x27;s own time zone. The window runs from periodStart to periodEnd with both days included. Carried on ranksFor and visibilityFor, and on a MetricReading; never pool across windows silently.</p>
   <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#date" class="ext">xsd:date</a></dd></div></dl>
 </section>
+<section id="personName" class="term">
+  <h3>person name <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:personName</code>
+  <p>The full display name as written by the source. Not an identity: two people may share a name.</p>
+  <dl><div class="row"><dt>expected on</dt><dd><a href="#Person">xeo:Person</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>closeMatch</dt><dd><a href="http://www.w3.org/2006/vcard/ns#fn" class="ext">http://www.w3.org/2006/vcard/ns#fn</a> · <a href="https://schema.org/name" class="ext">schema:name</a></dd></div></dl>
+</section>
 <section id="pipelineRef" class="term">
   <h3>pipeline reference <span class="layer" style="--h:#718096">entity</span><span class="mod">xeo-sales</span></h3>
   <code class="iri">xeo:pipelineRef</code>
@@ -2950,6 +3022,12 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <code class="iri">xeo:preRegistrationRef</code>
   <p>Where the plan for the Experiment was written down before it started: what is tested, on what, and how the result will be judged, so the goalposts cannot be moved afterwards. A URI to a fixed copy: a tagged commit, a dated document. An experiment with none was exploratory, and its result should be read as such. Optional: it works when decision is loaded. Research §4.4.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#Experiment">xeo:Experiment</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
+</section>
+<section id="profileUrl" class="term">
+  <h3>profile URL <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:profileUrl</code>
+  <p>The address of the party&#x27;s public profile on a third-party network: a professional network such as LinkedIn, a social network or a code host. Normalized to https, lower-case host, no query, fragment or trailing slash. The network is the URL&#x27;s host, so one property serves every network, with one value per network. A normalized professional-network profile is a strong match key (refersTo method profile-url-match). Domain left open: a Person or an Organization.</p>
+  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>closeMatch</dt><dd><a href="https://schema.org/sameAs" class="ext">schema:sameAs</a></dd></div></dl>
 </section>
 <section id="projection" class="term">
   <h3>projection <span class="layer" style="--h:#319795">episode</span><span class="mod">xeo-analysis</span></h3>
@@ -3040,6 +3118,12 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <code class="iri">xeo:relativeChange</code>
   <p>absoluteChange divided by the baseline reading&#x27;s value, as a quotient: 0.25 is a quarter more than baseline. Signed and raw, read through betterDirection like absoluteChange. Undefined, and so absent, when the baseline is zero.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#Outcome">xeo:Outcome</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#decimal" class="ext">xsd:decimal</a></dd></div><div class="row"><dt>canonical store</dt><dd>neo4j</dd></div></dl>
+</section>
+<section id="replyCategory" class="term">
+  <h3>reply category <span class="layer" style="--h:#DD6B20">interpretation</span> <span class="status">draft</span><span class="mod">xeo-attribution</span></h3>
+  <code class="iri">xeo:replyCategory</code>
+  <p>What an inbound reply means for the outreach, as a code from xeos:replyCategory: interested, meeting_request, information_request, not_interested, out_of_office, wrong_person, do_not_contact or other. Judged by a person, a rule or a model; outcomeJudgedBy says who. A tenant&#x27;s own categories are mapped to these per tenant.</p>
+  <dl><div class="row"><dt>expected on</dt><dd><a href="#Touchpoint">xeo:Touchpoint</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
 </section>
 <section id="requestedModel" class="term">
   <h3>requested model <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-agentic</span></h3>
@@ -3141,6 +3225,18 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <h3>source <span class="layer" style="--h:#D69E2E">norm</span><span class="mod">xeo-decision</span></h3>
   <code class="iri">xeo:source</code>
   <p>Provenance of an assertion. The value vocabulary is subject-specific. On a Practice: &#x27;authored&#x27; (a human SOP or best-practice, or a rule an operator promoted from a Feedback — high standing, durable), &#x27;learned&#x27; (earned from the experiment ledger and from nothing else — confidence ratchets with Outcomes), or &#x27;claimed&#x27; (an unproven assertion, e.g. a current answer-engine tactic — ships low-confidence with a halfLife and decays unless experiments promote it); this lets one class hold a firm SOP and a fragile claim without conflating their trust. On a ranksFor or visibilityFor rollup: the data source the window was built from. DOMAIN LEFT OPEN deliberately — rdfs:domain is an entailment rule, not a constraint, so naming xeo:Practice here would silently type every rollup edge carrying a source as a Practice.</p>
+  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
+</section>
+<section id="sourceRecordRef" class="term">
+  <h3>source record reference <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:sourceRecordRef</code>
+  <p>Identity key of one record in any system that holds a record about a party or an activity: a CRM, a prospecting database, a sending tool or an enrichment provider. Written sourceSystem:tenantId:objectType:recordId (apollo:acct-1:person:5f2a). Two references are the same record when all four parts match. crmRecordRef (sales) is the case of the CRM that runs the pipeline. The key a loader merges a vendor-labelled node or a Touchpoint on.</p>
+  <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
+</section>
+<section id="sourceSystem" class="term">
+  <h3>source system <span class="layer" style="--h:#718096">entity</span> <span class="status">draft</span><span class="mod">xeo-core</span></h3>
+  <code class="iri">xeo:sourceSystem</code>
+  <p>Which product holds the record a sourceRecordRef points at, as a code from xeos:sourceSystem (hubspot, salesforce, apollo, smartlead and others). The first part of the pointer, stated on its own so records can be filtered by system.</p>
   <dl><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
 </section>
 <section id="specKind" class="term">
@@ -3370,6 +3466,12 @@ SHACL <a href="shapes/xeo-shapes.ttl">shapes</a>.</div>
   <code class="iri">xeo:touchChannel</code>
   <p>The acquisition channel of one Touchpoint, as a code from xeos:acquisitionChannel. A derivation: a classifier read the source, medium, referrer or click id and decided, so it carries method naming that classifier (a vendor&#x27;s rule or your own). One per Touchpoint.</p>
   <dl><div class="row"><dt>domain</dt><dd><a href="#Touchpoint">xeo:Touchpoint</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div></dl>
+</section>
+<section id="touchDirection" class="term">
+  <h3>touch direction <span class="layer" style="--h:#38A169">observation</span> <span class="status">draft</span><span class="mod">xeo-attribution</span></h3>
+  <code class="iri">xeo:touchDirection</code>
+  <p>outbound (we sent it) or inbound (they sent it), as a code from xeos:touchDirection.</p>
+  <dl><div class="row"><dt>domain</dt><dd><a href="#Touchpoint">xeo:Touchpoint</a></dd></div><div class="row"><dt>range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string" class="ext">xsd:string</a></dd></div><div class="row"><dt>grounded in</dt><dd>The activity record&#x27;s direction or message type (HubSpot hs_email_direction, Smartlead message-history type)</dd></div></dl>
 </section>
 <section id="touchType" class="term">
   <h3>touch type <span class="layer" style="--h:#38A169">observation</span><span class="mod">xeo-attribution</span></h3>

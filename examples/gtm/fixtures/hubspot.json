@@ -1,0 +1,42 @@
+{
+  "portalId": "1001",
+  "contacts": [
+    {
+      "id": "101",
+      "properties": {
+        "hs_object_id": "101",
+        "firstname": "Ana",
+        "lastname": "Reyes",
+        "email": " ana.reyes@northwindfab.example ",
+        "jobtitle": "Controller",
+        "hs_linkedin_url": "https://www.linkedin.com/in/ana-reyes-example/",
+        "company": "Northwind Fabrication",
+        "hs_email_bad_address": "false"
+      },
+      "associations": [
+        {
+          "companyId": "201"
+        }
+      ]
+    }
+  ],
+  "companies": [
+    {
+      "id": "201",
+      "properties": {
+        "name": "Northwind Fabrication",
+        "domain": "www.northwindfab.example",
+        "linkedin_company_page": "https://www.linkedin.com/company/northwind-fabrication-example/"
+      }
+    },
+    {
+      "id": "202",
+      "properties": {
+        "name": "Bluepeak Tooling",
+        "domain": "bluepeak.example",
+        "linkedin_company_page": "https://www.linkedin.com/company/bluepeak-tooling-example/"
+      }
+    }
+  ],
+  "emails": []
+}

@@ -248,7 +248,7 @@ xeo:consentStatus skos:closeMatch dpv:hasConsentStatus .
 # Draft: the experiments and company knowledge modules (0.8), appended
 # at the foot. Their terms are draft, and so are these bridges. Same two stances
 # as above. ML-Schema is the W3C community group's vocabulary for machine-learning
-# experiments; the W3C Organization Ontology (2014) is where memberOf and unitOf
+# experiments; W3C ORG (2014) is where memberOf (now core) and unitOf
 # come from. Message, Conversation and DigitalDocument need no bridge: XEO mints
 # no class for them and a graph uses schema.org's own.
 # ===========================================================================
@@ -319,3 +319,25 @@ xeo:DesignDecision skos:closeMatch schema:Review ;
 
 xeo:usesAsset skos:closeMatch schema:associatedMedia ;
     rdfs:comment "A media file a work or page uses. closeMatch: schema:associatedMedia is on any CreativeWork." .
+
+# --- Unreleased: CRM and GTM party layer (draft, 2026-12-23) ---
+
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+
+xeo:givenName skos:closeMatch schema:givenName .
+xeo:familyName skos:closeMatch schema:familyName .
+xeo:personName skos:closeMatch schema:name .
+xeo:emailAddress skos:closeMatch schema:email .
+xeo:jobTitle skos:closeMatch schema:jobTitle .
+
+# schema:sameAs is any identity URL; profileUrl is a third-party profile only.
+xeo:profileUrl skos:closeMatch schema:sameAs .
+
+# schema:url is a URL value; primaryDomain links to a registrable Domain node.
+xeo:primaryDomain skos:relatedMatch schema:url .
+
+xeo:givenName skos:closeMatch vcard:given-name .
+xeo:familyName skos:closeMatch vcard:family-name .
+xeo:personName skos:closeMatch vcard:fn .
+xeo:emailAddress skos:closeMatch vcard:hasEmail .
+xeo:jobTitle skos:closeMatch vcard:title .

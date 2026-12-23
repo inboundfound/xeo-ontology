@@ -345,3 +345,13 @@ FOR (c:AttributedCredit) REQUIRE c.id IS UNIQUE;
 //   `vector.dimensions`: 1536,   // must match embeddingModel
 //   `vector.similarity_function`: 'cosine'
 // }};
+
+// ========== CRM AND GTM PARTY LAYER (draft, unreleased) ==========
+CREATE INDEX person_email IF NOT EXISTS FOR (p:Person) ON (p.emailAddress);
+CREATE INDEX person_profile_url IF NOT EXISTS FOR (p:Person) ON (p.profileUrl);
+CREATE INDEX organization_profile_url IF NOT EXISTS FOR (o:Organization) ON (o.profileUrl);
+CREATE INDEX touchpoint_source_record IF NOT EXISTS FOR (t:Touchpoint) ON (t.sourceRecordRef);
+CREATE INDEX touchpoint_outreach IF NOT EXISTS FOR (t:Touchpoint) ON (t.outreachSequenceRef, t.outreachStep);
+// Vendor-labelled records get no constraint here: labels are the implementation's.
+// Add one per label loaded, for example:
+// CREATE CONSTRAINT hubspot_contact_ref IF NOT EXISTS FOR (c:HUBSPOT_Contact) REQUIRE c.sourceRecordRef IS UNIQUE;
