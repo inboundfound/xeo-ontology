@@ -50,7 +50,7 @@ CREATE TABLE party_profile_url (
     person_id text REFERENCES person(id), -- implementation
     organization_id text REFERENCES organization(id), -- implementation
     network_host text NOT NULL CHECK (network_host = lower(network_host)), -- implementation
-    profile_url text NOT NULL CHECK (profile_url ~ '^https://[^/?#]+/[^?#]*[^/?#]$' AND split_part(split_part(profile_url, '://', 2), '/', 1) = network_host), -- xeo:profileUrl
+    profile_url text NOT NULL CHECK (profile_url ~ '^https://[^/?#]+(/[^?#]*[^/?#])?$' AND split_part(split_part(profile_url, '://', 2), '/', 1) = network_host), -- xeo:profileUrl
     CHECK ((person_id IS NOT NULL) <> (organization_id IS NOT NULL))
 );
 CREATE UNIQUE INDEX person_network_profile ON party_profile_url(person_id, network_host) WHERE person_id IS NOT NULL;

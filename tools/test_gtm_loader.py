@@ -74,42 +74,62 @@ CHECKS = [
 ]
 
 
-def main() -> int:
-    relate = shutil.which('relate')
-    if relate is None:
-        print('skipped: relate not installed')
-        return 0
+# Edge cases from review: blank addresses are not match keys; two rows with one
+# address in a single batch make one Person; a person with no organization loads.
+EDGE_CHECKS = [
+    ('edge people', 'MATCH (p:Person) RETURN p.personName AS name ORDER BY name',
+     [{'name': 'Cara Diaz'}, {'name': 'Dee Park'}]),
+    ('edge same address in one batch', '''MATCH (r:SMARTLEAD_Lead)-[:REFERS_TO]->(p:Person)
+        RETURN p.personName AS name, count(r) AS n''', [{'name': 'Dee Park', 'n': 2}]),
+    ('edge blank addresses unresolved', '''MATCH (r:HUBSPOT_Contact) WHERE NOT (r)-[:REFERS_TO]->()
+        RETURN count(r) AS n, count(r.emailAddress) AS withAddress''', [{'n': 2, 'withAddress': 0}]),
+    ('edge no organization record', 'MATCH (o:APOLLO_Organization) RETURN count(o) AS n', [{'n': 0}]),
+    ('edge one primary domain each', '''MATCH (o:Organization)-[:PRIMARY_DOMAIN]->(d)
+        WITH o, count(d) AS n WHERE n > 1 RETURN count(o) AS n''', [{'n': 0}]),
+]
+
+
+def run(relate: str, fixtures: str, checks: list) -> None:
+    """Load the fixtures twice in one :memory: session; every check holds after each load."""
     loader = (HERE / 'examples/gtm/load.cypher').read_text()
-    assertions = '\n'.join(query + ';' for _, query, _ in CHECKS)
+    assertions = '\n'.join(query + ';' for _, query, _ in checks)
     # --json on multi-statement stdin emits one JSON envelope per statement,
     # including writes with empty data. Mark assertion rows by their position
     # after each full loader, rather than depending on timing/plan fields.
     script = loader + '\n' + assertions + '\n' + loader + '\n' + assertions
     command = [relate, '--json', '--max-rows', '0']
     for name in ('hubspot', 'apollo', 'smartlead'):
-        command += ['--fetch-params', f'{name}=examples/gtm/fixtures/{name}.json']
+        command += ['--fetch-params', f'{name}={fixtures}/{name}.json']
     command += ['query', '--database', ':memory:']
     result = subprocess.run(command, input=script, text=True, capture_output=True, cwd=HERE)
     if result.returncode:
-        print(result.stderr or result.stdout, file=sys.stderr)
-        return 1
+        raise AssertionError(result.stderr or result.stdout)
+    envelopes = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+    if len(envelopes) % 2:
+        raise AssertionError('expected equal result batches for the two loads')
+    half = len(envelopes) // 2
+    if half < len(checks):
+        raise AssertionError('assertion results are missing')
+    for iteration, offset in ((1, half - len(checks)), (2, len(envelopes) - len(checks))):
+        for (name, _, expected), envelope in zip(checks, envelopes[offset:offset + len(checks)], strict=True):
+            actual = envelope.get('data')
+            if actual != expected:
+                raise AssertionError(f'{fixtures}, load {iteration}, {name}: expected {expected!r}, got {actual!r}')
+        print(f'{fixtures}, load {iteration}: {len(checks)} assertions passed')
+
+
+def main() -> int:
+    relate = shutil.which('relate')
+    if relate is None:
+        print('skipped: relate not installed')
+        return 0
     try:
-        envelopes = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
-        if len(envelopes) % 2:
-            raise AssertionError('expected equal result batches for the two loads')
-        half = len(envelopes) // 2
-        if half < len(CHECKS):
-            raise AssertionError('assertion results are missing')
-        for iteration, offset in ((1, half - len(CHECKS)), (2, len(envelopes) - len(CHECKS))):
-            for (name, _, expected), envelope in zip(CHECKS, envelopes[offset:offset + len(CHECKS)], strict=True):
-                actual = envelope.get('data')
-                if actual != expected:
-                    raise AssertionError(f'load {iteration}, {name}: expected {expected!r}, got {actual!r}')
-            print(f'load {iteration}: {len(CHECKS)} assertions passed')
+        run(relate, 'examples/gtm/fixtures', CHECKS)
+        run(relate, 'examples/gtm/fixtures/edge', EDGE_CHECKS)
     except (ValueError, AssertionError) as exc:
         print(f'FAILED: {exc}', file=sys.stderr)
         return 1
-    print('PASSED: 2 people, 2 organizations, 4 touchpoints, 1 consent; replay is idempotent')
+    print('PASSED: 2 people, 2 organizations, 4 touchpoints, 1 consent; edge cases hold; replay is idempotent')
     return 0
 
 

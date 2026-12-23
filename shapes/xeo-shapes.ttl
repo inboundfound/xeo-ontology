@@ -582,7 +582,7 @@ xeosh:ProfileUrlShape a sh:NodeShape ;
     rdfs:label "profile URLs are normalized" ;
     sh:targetSubjectsOf xeo:profileUrl ;
     sh:property [ sh:path xeo:profileUrl ;
-        sh:pattern "^https://[^/?#]+/[^?#]*[^/?#]$" ;
+        sh:pattern "^https://[^/?#]+(/[^?#]*[^/?#])?$" ;
         sh:message "profileUrl uses https, with no query, fragment or trailing slash."
     ] .
 

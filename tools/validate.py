@@ -595,16 +595,22 @@ def cypher_graph_names(script: str) -> tuple[set[str], set[str], set[str]]:
 
     This is not a Cypher grammar. It handles static labels, types and property
     maps, named graph variables and WITH aliases (including coalesce and
-    head(collect(...))). It does not handle dynamic keys, dynamic labels, map
-    projections or subquery scopes. Keep this example in that subset. Strings
+    head(collect(...))) and SET maps. It does not handle dynamic keys, dynamic
+    labels or map projections, and it reads a backtick-quoted name as a failure.
+    A CALL subquery shares its statement's scope here, which over-approximates
+    and so cannot let a key through. Keep the example in that subset. Strings
     are masked before comments, so a URL or Message-ID cannot become syntax.
     Parameter maps and UNWIND rows are not graph variables.
     """
     token = re.compile(r"'(?:\\.|''|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|//[^\n]*|/\*.*?\*/", re.S)
-    clean = token.sub(lambda m: ' ' * len(m[0]), script)
     labels, types, keys = set(), set(), set()
-    node = re.compile(r'(?<![\w$])\(\s*(\w+)?\s*(?::\s*(\w+))?\s*(?=[{)])')
-    rel = re.compile(r'\[\s*(\w+)?\s*:\s*(\w+)\s*(?=[{\]])')
+    clean = token.sub(lambda m: ' ' * len(m[0]), script)
+    if '`' in clean:
+        # Backtick-quoted names would slip past these patterns; the example uses none.
+        keys.add('`backtick-quoted name`')
+    # A variable starts with a letter or underscore, so a list index ([0]) is not one.
+    node = re.compile(r'(?<![\w$])\(\s*([A-Za-z_]\w*)?\s*(?::\s*(\w+))?\s*(?=[{)])')
+    rel = re.compile(r'\[\s*([A-Za-z_]\w*)?\s*(?::\s*(\w+))?\s*(?=[{\]])')
     for statement in clean.split(';'):
         graph_vars, patterns = set(), []
         for pattern, found in ((node, labels), (rel, types)):
@@ -621,10 +627,15 @@ def cypher_graph_names(script: str) -> tuple[set[str], set[str], set[str]]:
         while changed:
             changed = False
             for expression, name in alias.findall(statement):
-                inputs = set(re.findall(r'\b\w+\b', expression)) - {'coalesce', 'head', 'collect'}
+                inputs = {w for w in re.findall(r'\b\w+\b', expression)
+                          if w.lower() not in {'coalesce', 'head', 'collect', 'null', 'true', 'false'}}
                 if inputs and inputs <= graph_vars and name not in graph_vars:
                     graph_vars.add(name)
                     changed = True
+        # SET n = {...} and SET n += {...} write every key of the map.
+        for var, body in re.findall(r'(?<![\w$.])(\w+)\s*\+?=\s*\{([^{}]*)\}', statement):
+            if var in graph_vars:
+                keys.update(re.findall(r'\b(\w+)\s*:', body))
         for var, key in re.findall(r'(?<![\w$.])(\w+)\s*\.\s*(\w+)', statement):
             if var in graph_vars:
                 keys.add(key)
@@ -642,6 +653,15 @@ def cypher_graph_names(script: str) -> tuple[set[str], set[str], set[str]]:
 
 def check_gtm_loader(report: Report, terms: dict) -> None:
     problems = []
+    # The parser must catch the evasions a review found (2026-12-23).
+    for probe, key in (("MATCH (a:Person)-[r]->(b:Person) SET r.probeKey = 1", 'probeKey'),
+                       ("MATCH (n:Person) WITH coalesce(n, null) AS p SET p.probeKey = 1", 'probeKey'),
+                       ("MATCH (n:Person) WITH HEAD(COLLECT(n)) AS p SET p.probeKey = 1", 'probeKey'),
+                       ("MATCH (n:Person) SET n += {probeKey: 1}", 'probeKey'),
+                       ("MATCH (n:Person) SET n = {probeKey: 1}", 'probeKey'),
+                       ("MATCH (n:Person) SET n.`probeKey` = 1", '`backtick-quoted name`')):
+        if key not in cypher_graph_names(probe)[2]:
+            problems.append(f'gtm loader parser misses {key} in: {probe}')
     with open(os.path.join(HERE, 'neo4j-profile.json'), encoding='utf-8') as fh:
         profile = json.load(fh)
     with open(os.path.join(HERE, 'mappings', 'README.md'), encoding='utf-8') as fh:
