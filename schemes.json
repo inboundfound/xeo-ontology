@@ -1522,6 +1522,57 @@
       ],
       "status": "draft"
     },
+    "emailVerificationStatus": {
+      "iri": "https://xeoontology.org/schemes#emailVerificationStatus",
+      "label": "Email verification statuses",
+      "fillsSlot": "xeo:emailVerificationStatus",
+      "description": "Whether a verifier judged an address deliverable. The time is emailVerifiedAt.",
+      "source": "Apollo Help Center, Understand Email Statuses: https://knowledge.apollo.io/hc/en-us/articles/4423314404621-Understand-Email-Statuses (read 2026-12-23); Apollo API, Get Complete Person Info: https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23), which returns only verified, extrapolated or unavailable; HubSpot contact property hs_email_bad_address (read 2026-12-23)",
+      "ordered": false,
+      "concepts": [
+        {
+          "code": "catch_all",
+          "iri": "https://xeoontology.org/schemes#emailVerificationStatus-catch_all",
+          "label": "Catch-all",
+          "definition": "The domain accepts mail to any address, so the mailbox cannot be confirmed.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "invalid",
+          "iri": "https://xeoontology.org/schemes#emailVerificationStatus-invalid",
+          "label": "Invalid",
+          "definition": "A verifier or a hard bounce says the mailbox does not exist.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "unavailable",
+          "iri": "https://xeoontology.org/schemes#emailVerificationStatus-unavailable",
+          "label": "Unavailable",
+          "definition": "No address is known.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "unverified",
+          "iri": "https://xeoontology.org/schemes#emailVerificationStatus-unverified",
+          "label": "Unverified",
+          "definition": "Not checked, checked with low confidence, or guessed from a pattern (Apollo extrapolated).",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "verified",
+          "iri": "https://xeoontology.org/schemes#emailVerificationStatus-verified",
+          "label": "Verified",
+          "definition": "A verifier confirmed that the mailbox accepts mail.",
+          "note": null,
+          "status": "draft"
+        }
+      ],
+      "status": "draft"
+    },
     "enforcementPoint": {
       "iri": "https://xeoontology.org/schemes#enforcementPoint",
       "label": "Enforcement points",
@@ -3945,6 +3996,81 @@
         }
       ]
     },
+    "replyCategory": {
+      "iri": "https://xeoontology.org/schemes#replyCategory",
+      "label": "Reply categories",
+      "fillsSlot": "xeo:replyCategory",
+      "description": "What an inbound reply means. Custom categories are mapped per tenant.",
+      "source": "Smartlead default lead categories, https://api.smartlead.ai/core/leads (read 2026-12-23): Interested, Meeting Request, Not Interested, Do Not Contact, Information Request. XEO adds out_of_office, wrong_person and other, common outreach reply classifier categories.",
+      "ordered": false,
+      "concepts": [
+        {
+          "code": "do_not_contact",
+          "iri": "https://xeoontology.org/schemes#replyCategory-do_not_contact",
+          "label": "Do not contact",
+          "definition": "The sender asks for no further contact.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "information_request",
+          "iri": "https://xeoontology.org/schemes#replyCategory-information_request",
+          "label": "Information request",
+          "definition": "The sender asks for more information.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "interested",
+          "iri": "https://xeoontology.org/schemes#replyCategory-interested",
+          "label": "Interested",
+          "definition": "The sender expresses interest.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "meeting_request",
+          "iri": "https://xeoontology.org/schemes#replyCategory-meeting_request",
+          "label": "Meeting request",
+          "definition": "The sender asks for a meeting.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "not_interested",
+          "iri": "https://xeoontology.org/schemes#replyCategory-not_interested",
+          "label": "Not interested",
+          "definition": "The sender declines the outreach.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "other",
+          "iri": "https://xeoontology.org/schemes#replyCategory-other",
+          "label": "Other",
+          "definition": "A reply outside the listed categories.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "out_of_office",
+          "iri": "https://xeoontology.org/schemes#replyCategory-out_of_office",
+          "label": "Out of office",
+          "definition": "An absence reply.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "wrong_person",
+          "iri": "https://xeoontology.org/schemes#replyCategory-wrong_person",
+          "label": "Wrong person",
+          "definition": "The sender is not the intended contact.",
+          "note": null,
+          "status": "draft"
+        }
+      ],
+      "status": "draft"
+    },
     "revenueBasis": {
       "iri": "https://xeoontology.org/schemes#revenueBasis",
       "label": "Revenue bases",
@@ -4190,6 +4316,129 @@
           "note": null
         }
       ]
+    },
+    "sourceSystem": {
+      "iri": "https://xeoontology.org/schemes#sourceSystem",
+      "label": "Source systems",
+      "fillsSlot": "xeo:sourceSystem",
+      "description": "Which product holds a source record. CRM codes are the same as xeos:crmSystem.",
+      "source": "XEO source record convention, 2026-12-23; CRM products use the codes in xeos:crmSystem; Apollo, Smartlead, ZoomInfo, FullEnrich, MillionVerifier and Vayne product names (read 2026-12-23)",
+      "ordered": false,
+      "concepts": [
+        {
+          "code": "apollo",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-apollo",
+          "label": "Apollo",
+          "definition": "Apollo prospecting and enrichment database.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "attio",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-attio",
+          "label": "Attio",
+          "definition": "Attio CRM.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "close",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-close",
+          "label": "Close",
+          "definition": "Close CRM.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "dynamics365",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-dynamics365",
+          "label": "Dynamics 365",
+          "definition": "Microsoft Dynamics 365 CRM.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "fullenrich",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-fullenrich",
+          "label": "FullEnrich",
+          "definition": "FullEnrich enrichment service.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "hubspot",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-hubspot",
+          "label": "HubSpot",
+          "definition": "HubSpot CRM.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "millionverifier",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-millionverifier",
+          "label": "MillionVerifier",
+          "definition": "MillionVerifier email verification service.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "other",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-other",
+          "label": "Other",
+          "definition": "Another system holding a source record.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "pipedrive",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-pipedrive",
+          "label": "Pipedrive",
+          "definition": "Pipedrive CRM.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "salesforce",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-salesforce",
+          "label": "Salesforce",
+          "definition": "Salesforce CRM.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "smartlead",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-smartlead",
+          "label": "Smartlead",
+          "definition": "Smartlead outreach sending tool.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "vayne",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-vayne",
+          "label": "Vayne",
+          "definition": "Vayne, a tool that exports LinkedIn Sales Navigator search results as lead lists.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "zoho",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-zoho",
+          "label": "Zoho CRM",
+          "definition": "Zoho CRM.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "zoominfo",
+          "iri": "https://xeoontology.org/schemes#sourceSystem-zoominfo",
+          "label": "ZoomInfo",
+          "definition": "ZoomInfo prospecting and enrichment database.",
+          "note": null,
+          "status": "draft"
+        }
+      ],
+      "status": "draft"
     },
     "specKind": {
       "iri": "https://xeoontology.org/schemes#specKind",
@@ -4606,6 +4855,33 @@
       ],
       "status": "draft"
     },
+    "touchDirection": {
+      "iri": "https://xeoontology.org/schemes#touchDirection",
+      "label": "Touch directions",
+      "fillsSlot": "xeo:touchDirection",
+      "description": "Which party sent the message.",
+      "source": "HubSpot hs_email_direction; Smartlead Get Lead Message History, https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)",
+      "ordered": false,
+      "concepts": [
+        {
+          "code": "inbound",
+          "iri": "https://xeoontology.org/schemes#touchDirection-inbound",
+          "label": "Inbound",
+          "definition": "The other party sent the message.",
+          "note": null,
+          "status": "draft"
+        },
+        {
+          "code": "outbound",
+          "iri": "https://xeoontology.org/schemes#touchDirection-outbound",
+          "label": "Outbound",
+          "definition": "We sent the message.",
+          "note": null,
+          "status": "draft"
+        }
+      ],
+      "status": "draft"
+    },
     "touchType": {
       "iri": "https://xeoontology.org/schemes#touchType",
       "label": "Touch types",
@@ -4650,11 +4926,27 @@
           "note": null
         },
         {
+          "code": "email_click",
+          "iri": "https://xeoontology.org/schemes#touchType-email_click",
+          "label": "email click",
+          "definition": "A click on a tracked link in an email. The visit it led to is a separate visit touch.",
+          "note": null,
+          "status": "draft"
+        },
+        {
           "code": "email_open",
           "iri": "https://xeoontology.org/schemes#touchType-email_open",
           "label": "Email open",
           "definition": "Opened an email; not credited by default",
           "note": null
+        },
+        {
+          "code": "email_reply",
+          "iri": "https://xeoontology.org/schemes#touchType-email_reply",
+          "label": "email reply",
+          "definition": "A reply to an email we sent.",
+          "note": null,
+          "status": "draft"
         },
         {
           "code": "form",
@@ -4683,6 +4975,14 @@
           "label": "Other",
           "definition": "A touch none of the codes above covers",
           "note": null
+        },
+        {
+          "code": "social_message",
+          "iri": "https://xeoontology.org/schemes#touchType-social_message",
+          "label": "social message",
+          "definition": "A direct message on a social or professional network.",
+          "note": null,
+          "status": "draft"
         },
         {
           "code": "text_message",
@@ -4754,6 +5054,243 @@
     }
   },
   "vendorSchemes": {
+    "apollo": {
+      "iri": "https://xeoontology.org/schemes#apollo",
+      "label": "Apollo people and organizations",
+      "description": "Person and organization fields from People Enrichment and Get Complete Person Info. Database people and saved contacts have different ids. The placeholder email is dropped before resolution.",
+      "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+      "ordered": false,
+      "concepts": [
+        {
+          "code": "email",
+          "iri": "https://xeoontology.org/schemes#apollo-person-email",
+          "label": "email",
+          "definition": "The person's email address.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:emailAddress"
+          ],
+          "scopeNote": "closeMatch, not exactMatch, because the field is not always an address. Lower-case and trim. Get Complete Person Info returns the literal email_not_unlocked@domain.com for a person not saved as a contact. It is not null and not an address: drop it and never dedupe on it. Enrichment endpoints never return it.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "closeMatch": [
+              "xeo:emailAddress"
+            ]
+          }
+        },
+        {
+          "code": "email_status",
+          "iri": "https://xeoontology.org/schemes#apollo-person-email_status",
+          "label": "email_status",
+          "definition": "Apollo's status for the address it holds.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:emailVerificationStatus"
+          ],
+          "scopeNote": "The API returns verified, extrapolated or unavailable; map extrapolated to unverified. The UI also shows catch-all, unverified, update required and user-managed. It can read verified even when email is the placeholder: it then describes an address nobody was given, so a loader leaves the slot empty for that record.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23); https://knowledge.apollo.io/hc/en-us/articles/4423314404621-Understand-Email-Statuses (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "closeMatch": [
+              "xeo:emailVerificationStatus"
+            ]
+          }
+        },
+        {
+          "code": "first_name",
+          "iri": "https://xeoontology.org/schemes#apollo-person-first_name",
+          "label": "first_name",
+          "definition": "The person's given name.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:givenName"
+          ],
+          "scopeNote": "The value on the person object, as Apollo states it.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:givenName"
+            ]
+          }
+        },
+        {
+          "code": "id",
+          "iri": "https://xeoontology.org/schemes#apollo-person-id",
+          "label": "id",
+          "definition": "The Apollo database person's id.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:sourceRecordRef"
+          ],
+          "scopeNote": "Write apollo:<account>:person:<id>. Distinct from contact_id, the person saved as a contact in your account.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:sourceRecordRef"
+            ]
+          }
+        },
+        {
+          "code": "last_name",
+          "iri": "https://xeoontology.org/schemes#apollo-person-last_name",
+          "label": "last_name",
+          "definition": "The person's family name.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:familyName"
+          ],
+          "scopeNote": "The value on the person object, as Apollo states it.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:familyName"
+            ]
+          }
+        },
+        {
+          "code": "linkedin_url",
+          "iri": "https://xeoontology.org/schemes#apollo-person-linkedin_url",
+          "label": "linkedin_url",
+          "definition": "The person's LinkedIn profile URL.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:profileUrl"
+          ],
+          "scopeNote": "LinkedIn only. Normalize the URL before matching.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:profileUrl"
+            ]
+          }
+        },
+        {
+          "code": "name",
+          "iri": "https://xeoontology.org/schemes#apollo-person-name",
+          "label": "name",
+          "definition": "The person's full display name.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:personName"
+          ],
+          "scopeNote": "The value on the person object, as Apollo states it.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:personName"
+            ]
+          }
+        },
+        {
+          "code": "organization.linkedin_url",
+          "iri": "https://xeoontology.org/schemes#apollo-organization-linkedin_url",
+          "label": "organization.linkedin_url",
+          "definition": "The organization's LinkedIn page URL.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:profileUrl"
+          ],
+          "scopeNote": "Nested in person.organization. LinkedIn only. Normalize the URL.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:profileUrl"
+            ]
+          }
+        },
+        {
+          "code": "organization.name",
+          "iri": "https://xeoontology.org/schemes#apollo-organization-name",
+          "label": "organization.name",
+          "definition": "The organization's name.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:name"
+          ],
+          "scopeNote": "Nested in person.organization. Resolve the Organization before copying the name.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:name"
+            ]
+          }
+        },
+        {
+          "code": "organization.primary_domain",
+          "iri": "https://xeoontology.org/schemes#apollo-organization-primary_domain",
+          "label": "organization.primary_domain",
+          "definition": "The organization's primary domain.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:primaryDomain"
+          ],
+          "scopeNote": "Nested in person.organization. MERGE a Domain by the registrable domain and link PRIMARY_DOMAIN.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:primaryDomain"
+            ]
+          }
+        },
+        {
+          "code": "organization.website_url",
+          "iri": "https://xeoontology.org/schemes#apollo-organization-website_url",
+          "label": "organization.website_url",
+          "definition": "The organization's website URL.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:primaryDomain"
+          ],
+          "scopeNote": "Nested in person.organization. Reduce the URL to its registrable domain; prefer primary_domain.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "relatedMatch": [
+              "xeo:primaryDomain"
+            ]
+          }
+        },
+        {
+          "code": "title",
+          "iri": "https://xeoontology.org/schemes#apollo-person-title",
+          "label": "title",
+          "definition": "The person's job title.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:jobTitle"
+          ],
+          "scopeNote": "The value on the person object, as Apollo states it.",
+          "source": "Apollo People Enrichment, POST https://api.apollo.io/api/v1/people/match, https://docs.apollo.io/reference/people-enrichment (read 2026-12-23); Get Complete Person Info, https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:jobTitle"
+            ]
+          }
+        }
+      ]
+    },
     "ga4": {
       "iri": "https://xeoontology.org/schemes#ga4",
       "label": "Google Analytics 4 Data API",
@@ -5119,7 +5656,7 @@
     "hubspotCrm": {
       "iri": "https://xeoontology.org/schemes#hubspotCrm",
       "label": "HubSpot CRM properties",
-      "description": "HubSpot's deal and contact properties, by internal name, mapped to the XEO pipeline slots. Stage and pipeline ids are not here and cannot be: they are configured per portal, so the same stage has a different id in every account, and they are mapped per tenant through stageClass. Check the internal names marked inferred against GET /crm/properties/2026-09/deals and /contacts on a live portal before relying on them.",
+      "description": "HubSpot's deal and contact properties, by internal name, mapped to the XEO pipeline slots and neutral party and outreach slots. Contact and company internal names added on 2026-12-23 were read from a live portal properties API (definitions only, no record values); labels came from the default-property KB pages. Stage and pipeline ids are not here and cannot be: they are configured per portal, so the same stage has a different id in every account, and they are mapped per tenant through stageClass. Check the internal names marked inferred against GET /crm/properties/2026-09/deals and /contacts on a live portal before relying on them.",
       "source": "XEO CRM pipeline research report, 2026-11-10, Appendix B · HubSpot Knowledge Base and developer documentation as cited on each concept",
       "ordered": false,
       "concepts": [
@@ -5199,6 +5736,25 @@
           }
         },
         {
+          "code": "company",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-company",
+          "label": "company",
+          "definition": "A free-text company name on the contact.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:name"
+          ],
+          "scopeNote": "Separate from the associated company record. It names the Organization the contact is memberOf only after resolution. The associated company record wins when there is one.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "relatedMatch": [
+              "xeo:name"
+            ]
+          }
+        },
+        {
           "code": "createdate",
           "iri": "https://xeoontology.org/schemes#hubspotCrm-createdate",
           "label": "Create date",
@@ -5231,6 +5787,63 @@
           "matches": {
             "exactMatch": [
               "xeo:stageRef"
+            ]
+          }
+        },
+        {
+          "code": "domain",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-domain",
+          "label": "domain",
+          "definition": "The company's website host.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:primaryDomain"
+          ],
+          "scopeNote": "Reduce the host to its registrable domain and MERGE the Domain node. A free-mail domain is not a primaryDomain.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspot-crm-default-company-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "closeMatch": [
+              "xeo:primaryDomain"
+            ]
+          }
+        },
+        {
+          "code": "email",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-email",
+          "label": "email",
+          "definition": "The contact's primary email address.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:emailAddress"
+          ],
+          "scopeNote": "Lower-case and trim the address before loading.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:emailAddress"
+            ]
+          }
+        },
+        {
+          "code": "firstname",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-firstname",
+          "label": "firstname",
+          "definition": "The contact's given name.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:givenName"
+          ],
+          "scopeNote": "Keep the value as the record states it.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:givenName"
             ]
           }
         },
@@ -5271,6 +5884,44 @@
           }
         },
         {
+          "code": "hs_email_bad_address",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-hs_email_bad_address",
+          "label": "hs_email_bad_address",
+          "definition": "Whether the contact's email address is bad.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:emailVerificationStatus"
+          ],
+          "scopeNote": "true means invalid. false says nothing about verified.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:emailVerificationStatus"
+            ]
+          }
+        },
+        {
+          "code": "hs_email_direction",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-hs_email_direction",
+          "label": "hs_email_direction",
+          "definition": "The direction or message type of an email engagement (object emails).",
+          "note": null,
+          "fillsSlot": [
+            "xeo:touchDirection"
+          ],
+          "scopeNote": "EMAIL = outbound; INCOMING_EMAIL = inbound. FORWARDED_EMAIL and DRAFT_EMAIL are not touches.",
+          "source": "HubSpot email engagement properties: hs_email_direction and hs_timestamp (read 2026-12-23); https://developers.hubspot.com/docs/api-reference/crm-emails-v3/guide (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "closeMatch": [
+              "xeo:touchDirection"
+            ]
+          }
+        },
+        {
           "code": "hs_forecast_amount",
           "iri": "https://xeoontology.org/schemes#hubspotCrm-hs_forecast_amount",
           "label": "Forecast amount",
@@ -5303,6 +5954,63 @@
           "matches": {
             "narrowMatch": [
               "xeo:dealOutcome"
+            ]
+          }
+        },
+        {
+          "code": "hs_linkedin_url",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-hs_linkedin_url",
+          "label": "hs_linkedin_url",
+          "definition": "The contact's LinkedIn profile URL.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:profileUrl"
+          ],
+          "scopeNote": "LinkedIn only. Normalize to https, lower-case host, no query, fragment or trailing slash.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:profileUrl"
+            ]
+          }
+        },
+        {
+          "code": "hs_object_id",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-hs_object_id",
+          "label": "hs_object_id",
+          "definition": "The contact record's id.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:sourceRecordRef"
+          ],
+          "scopeNote": "Only the record-id part. Write hubspot:<portalId>:person:<id>.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:sourceRecordRef"
+            ]
+          }
+        },
+        {
+          "code": "hs_timestamp",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-hs_timestamp",
+          "label": "hs_timestamp",
+          "definition": "The date that an engagement occurred.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:occurredAt"
+          ],
+          "scopeNote": "The email engagement occurrence time, in UTC.",
+          "source": "HubSpot email engagement properties: hs_email_direction and hs_timestamp (read 2026-12-23); https://developers.hubspot.com/docs/api-reference/crm-emails-v3/guide (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:occurredAt"
             ]
           }
         },
@@ -5343,6 +6051,44 @@
           }
         },
         {
+          "code": "jobtitle",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-jobtitle",
+          "label": "jobtitle",
+          "definition": "The contact's job title.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:jobTitle"
+          ],
+          "scopeNote": "Free text, not a seniority or function code.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:jobTitle"
+            ]
+          }
+        },
+        {
+          "code": "lastname",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-lastname",
+          "label": "lastname",
+          "definition": "The contact's family name.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:familyName"
+          ],
+          "scopeNote": "Keep the value as the record states it.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:familyName"
+            ]
+          }
+        },
+        {
           "code": "lifecyclestage",
           "iri": "https://xeoontology.org/schemes#hubspotCrm-lifecyclestage",
           "label": "Lifecycle stage",
@@ -5357,6 +6103,44 @@
           "matches": {
             "exactMatch": [
               "xeo:lifecycleStage"
+            ]
+          }
+        },
+        {
+          "code": "linkedin_company_page",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-linkedin_company_page",
+          "label": "linkedin_company_page",
+          "definition": "The company's LinkedIn page URL.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:profileUrl"
+          ],
+          "scopeNote": "LinkedIn only. Normalize the profile URL.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspot-crm-default-company-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:profileUrl"
+            ]
+          }
+        },
+        {
+          "code": "name",
+          "iri": "https://xeoontology.org/schemes#hubspotCrm-company-name",
+          "label": "name",
+          "definition": "The company's name.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:name"
+          ],
+          "scopeNote": "The associated company record supplies the Organization name.",
+          "source": "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspot-crm-default-company-properties (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:name"
             ]
           }
         },
@@ -5825,6 +6609,433 @@
           "matches": {
             "closeMatch": [
               "xeos:metric-ai_mention_rate"
+            ]
+          }
+        }
+      ]
+    },
+    "smartlead": {
+      "iri": "https://xeoontology.org/schemes#smartlead",
+      "label": "Smartlead leads and outreach",
+      "description": "Lead fields, message history and webhook events. The docs give two lead status lists: STARTED/INPROGRESS/COMPLETED/PAUSED/STOPPED in the API reference, and NOT_CONTACTED/IN_PROGRESS/INTERESTED and others in the lead-management guide. Lead campaign status is not mapped: it is the enrollment's state and has no XEO slot. A campaign id points to an outreach sequence, not delivery work.",
+      "source": "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23); https://api.smartlead.ai/api-reference/campaigns/add-leads (read 2026-12-23); https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23); https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23); https://api.smartlead.ai/core/leads (read 2026-12-23)",
+      "ordered": false,
+      "concepts": [
+        {
+          "code": "EMAIL_BOUNCE",
+          "iri": "https://xeoontology.org/schemes#smartlead-event-EMAIL_BOUNCE",
+          "label": "EMAIL_BOUNCE",
+          "definition": "An email bounced.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:emailVerificationStatus"
+          ],
+          "scopeNote": "An event_type value. The payload is not documented. A hard bounce makes the address invalid; do not infer invalid from a soft bounce.",
+          "source": "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)",
+          "mappingConfidence": "inferred",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:emailVerificationStatus"
+            ]
+          }
+        },
+        {
+          "code": "EMAIL_LINK_CLICK",
+          "iri": "https://xeoontology.org/schemes#smartlead-event-EMAIL_LINK_CLICK",
+          "label": "EMAIL_LINK_CLICK",
+          "definition": "A tracked email link was clicked.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:touchType"
+          ],
+          "scopeNote": "An event_type value. email_click; any visit it led to is separate.",
+          "source": "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:touchType"
+            ]
+          }
+        },
+        {
+          "code": "EMAIL_OPEN",
+          "iri": "https://xeoontology.org/schemes#smartlead-event-EMAIL_OPEN",
+          "label": "EMAIL_OPEN",
+          "definition": "An email was opened.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:touchType"
+          ],
+          "scopeNote": "An event_type value. email_open.",
+          "source": "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:touchType"
+            ]
+          }
+        },
+        {
+          "code": "EMAIL_REPLY",
+          "iri": "https://xeoontology.org/schemes#smartlead-event-EMAIL_REPLY",
+          "label": "EMAIL_REPLY",
+          "definition": "A reply was received.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:touchType"
+          ],
+          "scopeNote": "An event_type value. email_reply, inbound.",
+          "source": "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:touchType"
+            ]
+          }
+        },
+        {
+          "code": "EMAIL_SENT",
+          "iri": "https://xeoontology.org/schemes#smartlead-event-EMAIL_SENT",
+          "label": "EMAIL_SENT",
+          "definition": "An email was sent.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:touchType"
+          ],
+          "scopeNote": "An event_type value. email, outbound.",
+          "source": "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:touchType"
+            ]
+          }
+        },
+        {
+          "code": "LEAD_UNSUBSCRIBED",
+          "iri": "https://xeoontology.org/schemes#smartlead-event-LEAD_UNSUBSCRIBED",
+          "label": "LEAD_UNSUBSCRIBED",
+          "definition": "A lead unsubscribed.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:consentStatus"
+          ],
+          "scopeNote": "An event_type value. denied for consentPurpose email_marketing. Record a new Consent, never edit an earlier one.",
+          "source": "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:consentStatus"
+            ]
+          }
+        },
+        {
+          "code": "campaign_id",
+          "iri": "https://xeoontology.org/schemes#smartlead-campaign_id",
+          "label": "campaign_id",
+          "definition": "The campaign id in the request path.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:outreachSequenceRef"
+          ],
+          "scopeNote": "Write smartlead:<account>:campaign:<campaign_id>. A Smartlead campaign is a sequence of emails to leads, not xeo:Campaign.",
+          "source": "https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:outreachSequenceRef"
+            ]
+          }
+        },
+        {
+          "code": "category",
+          "iri": "https://xeoontology.org/schemes#smartlead-event-category",
+          "label": "category",
+          "definition": "The category from LEAD_CATEGORY_UPDATED, with category.sentiment_type.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:replyCategory"
+          ],
+          "scopeNote": "Default categories map by name; map custom categories per tenant. The payload does not say whether a person or auto-categorization set it, so outcomeJudgedBy is unknown.",
+          "source": "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23); https://api.smartlead.ai/core/leads (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "closeMatch": [
+              "xeo:replyCategory"
+            ]
+          }
+        },
+        {
+          "code": "company_name",
+          "iri": "https://xeoontology.org/schemes#smartlead-lead-company_name",
+          "label": "company_name",
+          "definition": "A company name on the lead.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:name"
+          ],
+          "scopeNote": "Free text. It names the Organization the Person is memberOf only after resolution; an associated company record wins.",
+          "source": "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "relatedMatch": [
+              "xeo:name"
+            ]
+          }
+        },
+        {
+          "code": "company_url",
+          "iri": "https://xeoontology.org/schemes#smartlead-lead-company_url",
+          "label": "company_url",
+          "definition": "The lead's company URL.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:primaryDomain"
+          ],
+          "scopeNote": "Reduce the URL to the registrable domain and link to a Domain node.",
+          "source": "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "closeMatch": [
+              "xeo:primaryDomain"
+            ]
+          }
+        },
+        {
+          "code": "custom_fields.job_title",
+          "iri": "https://xeoontology.org/schemes#smartlead-lead-custom_fields-job_title",
+          "label": "custom_fields.job_title",
+          "definition": "A job title in the examples of custom lead fields.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:jobTitle"
+          ],
+          "scopeNote": "Smartlead has no standard title field. Its own examples use job_title; this is a convention, not a contract.",
+          "source": "https://api.smartlead.ai/api-reference/campaigns/add-leads (read 2026-12-23)",
+          "mappingConfidence": "inferred",
+          "status": "draft",
+          "matches": {
+            "closeMatch": [
+              "xeo:jobTitle"
+            ]
+          }
+        },
+        {
+          "code": "email",
+          "iri": "https://xeoontology.org/schemes#smartlead-lead-email",
+          "label": "email",
+          "definition": "The lead's email address.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:emailAddress"
+          ],
+          "scopeNote": "Lower-case and trim before loading.",
+          "source": "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:emailAddress"
+            ]
+          }
+        },
+        {
+          "code": "email_seq_number",
+          "iri": "https://xeoontology.org/schemes#smartlead-history-email_seq_number",
+          "label": "email_seq_number",
+          "definition": "The message's sequence step number.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:outreachStep"
+          ],
+          "scopeNote": "history[].email_seq_number is a string in the response. Cast to integer, from 1.",
+          "source": "https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:outreachStep"
+            ]
+          }
+        },
+        {
+          "code": "first_name",
+          "iri": "https://xeoontology.org/schemes#smartlead-lead-first_name",
+          "label": "first_name",
+          "definition": "The lead's given name.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:givenName"
+          ],
+          "scopeNote": "Keep the name as the lead record states it.",
+          "source": "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:givenName"
+            ]
+          }
+        },
+        {
+          "code": "id",
+          "iri": "https://xeoontology.org/schemes#smartlead-lead-id",
+          "label": "id",
+          "definition": "The lead's id.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:sourceRecordRef"
+          ],
+          "scopeNote": "Write smartlead:<account>:person:<id>. The lead record resolves to a canonical Person.",
+          "source": "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:sourceRecordRef"
+            ]
+          }
+        },
+        {
+          "code": "is_unsubscribed",
+          "iri": "https://xeoontology.org/schemes#smartlead-lead-is_unsubscribed",
+          "label": "is_unsubscribed",
+          "definition": "Whether the lead is globally unsubscribed.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:consentStatus"
+          ],
+          "scopeNote": "true = denied for consentPurpose email_marketing. unsubscribed_client_id_map scopes it per client, which this does not map.",
+          "source": "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:consentStatus"
+            ]
+          }
+        },
+        {
+          "code": "last_name",
+          "iri": "https://xeoontology.org/schemes#smartlead-lead-last_name",
+          "label": "last_name",
+          "definition": "The lead's family name.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:familyName"
+          ],
+          "scopeNote": "Keep the name as the lead record states it.",
+          "source": "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:familyName"
+            ]
+          }
+        },
+        {
+          "code": "linkedin_profile",
+          "iri": "https://xeoontology.org/schemes#smartlead-lead-linkedin_profile",
+          "label": "linkedin_profile",
+          "definition": "The lead's LinkedIn profile URL.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:profileUrl"
+          ],
+          "scopeNote": "LinkedIn only. Normalize the URL before matching.",
+          "source": "https://api.smartlead.ai/api-reference/campaigns/add-leads (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:profileUrl"
+            ]
+          }
+        },
+        {
+          "code": "message_id",
+          "iri": "https://xeoontology.org/schemes#smartlead-history-message_id",
+          "label": "message_id",
+          "definition": "The message's RFC 5322 Message-ID.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:sourceRecordRef"
+          ],
+          "scopeNote": "history[].message_id identifies the touch. Write smartlead:<account>:message:<message_id>.",
+          "source": "https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "narrowMatch": [
+              "xeo:sourceRecordRef"
+            ]
+          }
+        },
+        {
+          "code": "time",
+          "iri": "https://xeoontology.org/schemes#smartlead-history-time",
+          "label": "time",
+          "definition": "When the history message occurred.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:occurredAt"
+          ],
+          "scopeNote": "history[].time, in UTC.",
+          "source": "https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "exactMatch": [
+              "xeo:occurredAt"
+            ]
+          }
+        },
+        {
+          "code": "type",
+          "iri": "https://xeoontology.org/schemes#smartlead-history-type",
+          "label": "type",
+          "definition": "The history message's type.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:touchDirection"
+          ],
+          "scopeNote": "history[].type: SENT = outbound; REPLY = inbound.",
+          "source": "https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "closeMatch": [
+              "xeo:touchDirection"
+            ]
+          }
+        },
+        {
+          "code": "website",
+          "iri": "https://xeoontology.org/schemes#smartlead-lead-website",
+          "label": "website",
+          "definition": "Company website.",
+          "note": null,
+          "fillsSlot": [
+            "xeo:primaryDomain"
+          ],
+          "scopeNote": "Reduce the URL to its registrable domain.",
+          "source": "https://api.smartlead.ai/api-reference/campaigns/add-leads (read 2026-12-23)",
+          "mappingConfidence": "documented",
+          "status": "draft",
+          "matches": {
+            "relatedMatch": [
+              "xeo:primaryDomain"
             ]
           }
         }

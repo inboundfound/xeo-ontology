@@ -17,7 +17,7 @@
 xeos:hubspotCrm a skos:ConceptScheme ;
     skos:prefLabel "HubSpot CRM properties"@en ;
     dct:source "XEO CRM pipeline research report, 2026-11-10, Appendix B · HubSpot Knowledge Base and developer documentation as cited on each concept" ;
-    dct:description "HubSpot's deal and contact properties, by internal name, mapped to the XEO pipeline slots. Stage and pipeline ids are not here and cannot be: they are configured per portal, so the same stage has a different id in every account, and they are mapped per tenant through stageClass. Check the internal names marked inferred against GET /crm/properties/2026-09/deals and /contacts on a live portal before relying on them." .
+    dct:description "HubSpot's deal and contact properties, by internal name, mapped to the XEO pipeline slots and neutral party and outreach slots. Contact and company internal names added on 2026-12-23 were read from a live portal properties API (definitions only, no record values); labels came from the default-property KB pages. Stage and pipeline ids are not here and cannot be: they are configured per portal, so the same stage has a different id in every account, and they are mapped per tenant through stageClass. Check the internal names marked inferred against GET /crm/properties/2026-09/deals and /contacts on a live portal before relying on them." .
 
 xeos:hubspotCrm-amount a skos:Concept ;
     skos:inScheme xeos:hubspotCrm ;
@@ -171,4 +171,162 @@ xeos:hubspotCrm-value-AI_REFERRALS a skos:Concept ;
     skos:closeMatch xeos:acquisitionChannel-ai_assistant ;
     skos:scopeNote "A value of the original and latest traffic source properties, not a property. A visit qualifies when the referring domain, or a UTM parameter, is one of the AI platform domains HubSpot recognises (chatgpt.com, claude.ai, perplexity.ai, copilot.microsoft.com, gemini.google.com, meta.ai, mistral.ai, poe.com, grok.com); HubSpot states that only AI-specific domains like gemini.google.com are categorised this way. History is not reclassified. closeMatch because another tool's list of assistants differs. A community report shows a UTM can send such a visit to OTHER_CAMPAIGNS instead."@en ;
     dct:source "HubSpot Knowledge Base, traffic source properties (knowledge.hubspot.com; the report records the page and not its URL) (read 2026-11-10)" ;
+    xeo:mappingConfidence "documented" .
+
+# --- Unreleased: CRM and GTM party layer (draft, 2026-12-23) ---
+
+xeos:hubspotCrm-firstname a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "firstname" ;
+    skos:prefLabel "firstname"@en ;
+    skos:definition "The contact's given name."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:givenName ;
+    skos:exactMatch xeo:givenName ;
+    skos:scopeNote "Keep the value as the record states it."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-lastname a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "lastname" ;
+    skos:prefLabel "lastname"@en ;
+    skos:definition "The contact's family name."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:familyName ;
+    skos:exactMatch xeo:familyName ;
+    skos:scopeNote "Keep the value as the record states it."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-email a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "email" ;
+    skos:prefLabel "email"@en ;
+    skos:definition "The contact's primary email address."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:emailAddress ;
+    skos:exactMatch xeo:emailAddress ;
+    skos:scopeNote "Lower-case and trim the address before loading."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-jobtitle a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "jobtitle" ;
+    skos:prefLabel "jobtitle"@en ;
+    skos:definition "The contact's job title."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:jobTitle ;
+    skos:exactMatch xeo:jobTitle ;
+    skos:scopeNote "Free text, not a seniority or function code."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-hs_linkedin_url a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "hs_linkedin_url" ;
+    skos:prefLabel "hs_linkedin_url"@en ;
+    skos:definition "The contact's LinkedIn profile URL."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:profileUrl ;
+    skos:narrowMatch xeo:profileUrl ;
+    skos:scopeNote "LinkedIn only. Normalize to https, lower-case host, no query, fragment or trailing slash."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-company a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "company" ;
+    skos:prefLabel "company"@en ;
+    skos:definition "A free-text company name on the contact."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:name ;
+    skos:relatedMatch xeo:name ;
+    skos:scopeNote "Separate from the associated company record. It names the Organization the contact is memberOf only after resolution. The associated company record wins when there is one."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-hs_email_bad_address a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "hs_email_bad_address" ;
+    skos:prefLabel "hs_email_bad_address"@en ;
+    skos:definition "Whether the contact's email address is bad."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:emailVerificationStatus ;
+    skos:narrowMatch xeo:emailVerificationStatus ;
+    skos:scopeNote "true means invalid. false says nothing about verified."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-hs_object_id a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "hs_object_id" ;
+    skos:prefLabel "hs_object_id"@en ;
+    skos:definition "The contact record's id."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:sourceRecordRef ;
+    skos:narrowMatch xeo:sourceRecordRef ;
+    skos:scopeNote "Only the record-id part. Write hubspot:<portalId>:person:<id>."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspots-default-contact-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-company-name a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "name" ;
+    skos:prefLabel "name"@en ;
+    skos:definition "The company's name."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:name ;
+    skos:exactMatch xeo:name ;
+    skos:scopeNote "The associated company record supplies the Organization name."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspot-crm-default-company-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-domain a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "domain" ;
+    skos:prefLabel "domain"@en ;
+    skos:definition "The company's website host."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:primaryDomain ;
+    skos:closeMatch xeo:primaryDomain ;
+    skos:scopeNote "Reduce the host to its registrable domain and MERGE the Domain node. A free-mail domain is not a primaryDomain."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspot-crm-default-company-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-linkedin_company_page a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "linkedin_company_page" ;
+    skos:prefLabel "linkedin_company_page"@en ;
+    skos:definition "The company's LinkedIn page URL."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:profileUrl ;
+    skos:narrowMatch xeo:profileUrl ;
+    skos:scopeNote "LinkedIn only. Normalize the profile URL."@en ;
+    dct:source "HubSpot live portal properties API, internal names and definitions only, no record values (read 2026-12-23); labels: https://knowledge.hubspot.com/properties/hubspot-crm-default-company-properties (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-hs_email_direction a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "hs_email_direction" ;
+    skos:prefLabel "hs_email_direction"@en ;
+    skos:definition "The direction or message type of an email engagement (object emails)."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:touchDirection ;
+    skos:closeMatch xeo:touchDirection ;
+    skos:scopeNote "EMAIL = outbound; INCOMING_EMAIL = inbound. FORWARDED_EMAIL and DRAFT_EMAIL are not touches."@en ;
+    dct:source "HubSpot email engagement properties: hs_email_direction and hs_timestamp (read 2026-12-23); https://developers.hubspot.com/docs/api-reference/crm-emails-v3/guide (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:hubspotCrm-hs_timestamp a skos:Concept ;
+    skos:inScheme xeos:hubspotCrm ;
+    skos:notation "hs_timestamp" ;
+    skos:prefLabel "hs_timestamp"@en ;
+    skos:definition "The date that an engagement occurred."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:occurredAt ;
+    skos:exactMatch xeo:occurredAt ;
+    skos:scopeNote "The email engagement occurrence time, in UTC."@en ;
+    dct:source "HubSpot email engagement properties: hs_email_direction and hs_timestamp (read 2026-12-23); https://developers.hubspot.com/docs/api-reference/crm-emails-v3/guide (read 2026-12-23)" ;
     xeo:mappingConfidence "documented" .

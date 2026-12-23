@@ -4578,3 +4578,286 @@ xeos:designVerdict-defer a skos:Concept ;
     skos:notation "defer" ;
     skos:prefLabel "Defer"@en ;
     skos:definition "No call yet; decide later"@en .
+
+# --- Unreleased: CRM and GTM party layer (draft, 2026-12-23) ---
+
+xeos:emailVerificationStatus a skos:ConceptScheme ;
+    skos:prefLabel "Email verification statuses"@en ;
+    xeo:fillsSlot xeo:emailVerificationStatus ;
+    xeo:termStatus "draft" ;
+    dct:source "Apollo Help Center, Understand Email Statuses: https://knowledge.apollo.io/hc/en-us/articles/4423314404621-Understand-Email-Statuses (read 2026-12-23); Apollo API, Get Complete Person Info: https://docs.apollo.io/reference/get-complete-person-info (read 2026-12-23), which returns only verified, extrapolated or unavailable; HubSpot contact property hs_email_bad_address (read 2026-12-23)" ;
+    dct:description "Whether a verifier judged an address deliverable. The time is emailVerifiedAt." .
+
+xeos:emailVerificationStatus-verified a skos:Concept ;
+    skos:inScheme xeos:emailVerificationStatus ;
+    skos:topConceptOf xeos:emailVerificationStatus ;
+    skos:notation "verified" ;
+    skos:prefLabel "Verified"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "A verifier confirmed that the mailbox accepts mail."@en .
+
+xeos:emailVerificationStatus-catch_all a skos:Concept ;
+    skos:inScheme xeos:emailVerificationStatus ;
+    skos:topConceptOf xeos:emailVerificationStatus ;
+    skos:notation "catch_all" ;
+    skos:prefLabel "Catch-all"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "The domain accepts mail to any address, so the mailbox cannot be confirmed."@en .
+
+xeos:emailVerificationStatus-unverified a skos:Concept ;
+    skos:inScheme xeos:emailVerificationStatus ;
+    skos:topConceptOf xeos:emailVerificationStatus ;
+    skos:notation "unverified" ;
+    skos:prefLabel "Unverified"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Not checked, checked with low confidence, or guessed from a pattern (Apollo extrapolated)."@en .
+
+xeos:emailVerificationStatus-invalid a skos:Concept ;
+    skos:inScheme xeos:emailVerificationStatus ;
+    skos:topConceptOf xeos:emailVerificationStatus ;
+    skos:notation "invalid" ;
+    skos:prefLabel "Invalid"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "A verifier or a hard bounce says the mailbox does not exist."@en .
+
+xeos:emailVerificationStatus-unavailable a skos:Concept ;
+    skos:inScheme xeos:emailVerificationStatus ;
+    skos:topConceptOf xeos:emailVerificationStatus ;
+    skos:notation "unavailable" ;
+    skos:prefLabel "Unavailable"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "No address is known."@en .
+
+xeos:sourceSystem a skos:ConceptScheme ;
+    skos:prefLabel "Source systems"@en ;
+    xeo:fillsSlot xeo:sourceSystem ;
+    xeo:termStatus "draft" ;
+    dct:source "XEO source record convention, 2026-12-23; CRM products use the codes in xeos:crmSystem; Apollo, Smartlead, ZoomInfo, FullEnrich, MillionVerifier and Vayne product names (read 2026-12-23)" ;
+    dct:description "Which product holds a source record. CRM codes are the same as xeos:crmSystem." .
+
+xeos:sourceSystem-hubspot a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "hubspot" ;
+    skos:prefLabel "HubSpot"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "HubSpot CRM."@en .
+
+xeos:sourceSystem-salesforce a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "salesforce" ;
+    skos:prefLabel "Salesforce"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Salesforce CRM."@en .
+
+xeos:sourceSystem-pipedrive a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "pipedrive" ;
+    skos:prefLabel "Pipedrive"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Pipedrive CRM."@en .
+
+xeos:sourceSystem-dynamics365 a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "dynamics365" ;
+    skos:prefLabel "Dynamics 365"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Microsoft Dynamics 365 CRM."@en .
+
+xeos:sourceSystem-zoho a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "zoho" ;
+    skos:prefLabel "Zoho CRM"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Zoho CRM."@en .
+
+xeos:sourceSystem-close a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "close" ;
+    skos:prefLabel "Close"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Close CRM."@en .
+
+xeos:sourceSystem-attio a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "attio" ;
+    skos:prefLabel "Attio"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Attio CRM."@en .
+
+xeos:sourceSystem-apollo a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "apollo" ;
+    skos:prefLabel "Apollo"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Apollo prospecting and enrichment database."@en .
+
+xeos:sourceSystem-smartlead a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "smartlead" ;
+    skos:prefLabel "Smartlead"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Smartlead outreach sending tool."@en .
+
+xeos:sourceSystem-zoominfo a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "zoominfo" ;
+    skos:prefLabel "ZoomInfo"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "ZoomInfo prospecting and enrichment database."@en .
+
+xeos:sourceSystem-fullenrich a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "fullenrich" ;
+    skos:prefLabel "FullEnrich"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "FullEnrich enrichment service."@en .
+
+xeos:sourceSystem-millionverifier a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "millionverifier" ;
+    skos:prefLabel "MillionVerifier"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "MillionVerifier email verification service."@en .
+
+xeos:sourceSystem-vayne a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "vayne" ;
+    skos:prefLabel "Vayne"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Vayne, a tool that exports LinkedIn Sales Navigator search results as lead lists."@en .
+
+xeos:sourceSystem-other a skos:Concept ;
+    skos:inScheme xeos:sourceSystem ;
+    skos:topConceptOf xeos:sourceSystem ;
+    skos:notation "other" ;
+    skos:prefLabel "Other"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "Another system holding a source record."@en .
+
+xeos:touchDirection a skos:ConceptScheme ;
+    skos:prefLabel "Touch directions"@en ;
+    xeo:fillsSlot xeo:touchDirection ;
+    xeo:termStatus "draft" ;
+    dct:source "HubSpot hs_email_direction; Smartlead Get Lead Message History, https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)" ;
+    dct:description "Which party sent the message." .
+
+xeos:touchDirection-outbound a skos:Concept ;
+    skos:inScheme xeos:touchDirection ;
+    skos:topConceptOf xeos:touchDirection ;
+    skos:notation "outbound" ;
+    skos:prefLabel "Outbound"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "We sent the message."@en .
+
+xeos:touchDirection-inbound a skos:Concept ;
+    skos:inScheme xeos:touchDirection ;
+    skos:topConceptOf xeos:touchDirection ;
+    skos:notation "inbound" ;
+    skos:prefLabel "Inbound"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "The other party sent the message."@en .
+
+xeos:replyCategory a skos:ConceptScheme ;
+    skos:prefLabel "Reply categories"@en ;
+    xeo:fillsSlot xeo:replyCategory ;
+    xeo:termStatus "draft" ;
+    dct:source "Smartlead default lead categories, https://api.smartlead.ai/core/leads (read 2026-12-23): Interested, Meeting Request, Not Interested, Do Not Contact, Information Request. XEO adds out_of_office, wrong_person and other, common outreach reply classifier categories." ;
+    dct:description "What an inbound reply means. Custom categories are mapped per tenant." .
+
+xeos:replyCategory-interested a skos:Concept ;
+    skos:inScheme xeos:replyCategory ;
+    skos:topConceptOf xeos:replyCategory ;
+    skos:notation "interested" ;
+    skos:prefLabel "Interested"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "The sender expresses interest."@en .
+
+xeos:replyCategory-meeting_request a skos:Concept ;
+    skos:inScheme xeos:replyCategory ;
+    skos:topConceptOf xeos:replyCategory ;
+    skos:notation "meeting_request" ;
+    skos:prefLabel "Meeting request"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "The sender asks for a meeting."@en .
+
+xeos:replyCategory-information_request a skos:Concept ;
+    skos:inScheme xeos:replyCategory ;
+    skos:topConceptOf xeos:replyCategory ;
+    skos:notation "information_request" ;
+    skos:prefLabel "Information request"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "The sender asks for more information."@en .
+
+xeos:replyCategory-not_interested a skos:Concept ;
+    skos:inScheme xeos:replyCategory ;
+    skos:topConceptOf xeos:replyCategory ;
+    skos:notation "not_interested" ;
+    skos:prefLabel "Not interested"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "The sender declines the outreach."@en .
+
+xeos:replyCategory-out_of_office a skos:Concept ;
+    skos:inScheme xeos:replyCategory ;
+    skos:topConceptOf xeos:replyCategory ;
+    skos:notation "out_of_office" ;
+    skos:prefLabel "Out of office"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "An absence reply."@en .
+
+xeos:replyCategory-wrong_person a skos:Concept ;
+    skos:inScheme xeos:replyCategory ;
+    skos:topConceptOf xeos:replyCategory ;
+    skos:notation "wrong_person" ;
+    skos:prefLabel "Wrong person"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "The sender is not the intended contact."@en .
+
+xeos:replyCategory-do_not_contact a skos:Concept ;
+    skos:inScheme xeos:replyCategory ;
+    skos:topConceptOf xeos:replyCategory ;
+    skos:notation "do_not_contact" ;
+    skos:prefLabel "Do not contact"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "The sender asks for no further contact."@en .
+
+xeos:replyCategory-other a skos:Concept ;
+    skos:inScheme xeos:replyCategory ;
+    skos:topConceptOf xeos:replyCategory ;
+    skos:notation "other" ;
+    skos:prefLabel "Other"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "A reply outside the listed categories."@en .
+
+xeos:touchType-email_reply a skos:Concept ;
+    skos:inScheme xeos:touchType ;
+    skos:notation "email_reply" ;
+    skos:prefLabel "email reply"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "A reply to an email we sent."@en .
+
+xeos:touchType-email_click a skos:Concept ;
+    skos:inScheme xeos:touchType ;
+    skos:notation "email_click" ;
+    skos:prefLabel "email click"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "A click on a tracked link in an email. The visit it led to is a separate visit touch."@en .
+
+xeos:touchType-social_message a skos:Concept ;
+    skos:inScheme xeos:touchType ;
+    skos:notation "social_message" ;
+    skos:prefLabel "social message"@en ;
+    xeo:termStatus "draft" ;
+    skos:definition "A direct message on a social or professional network."@en .

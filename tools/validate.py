@@ -49,6 +49,9 @@ projected from it disagree:
                   exactly the profile shapes it says it breaks. A profile is
                   optional: the examples in examples/ are never held to one.
 
+  6c. GTM LOADER   example graph names agree with the profile and vendor-label
+                  table; SQL columns name declared terms or implementation data.
+
 Exits non-zero on any failure.
 
 Usage:  uv run --no-project --with rdflib --with pyshacl python tools/validate.py
@@ -59,6 +62,7 @@ import glob
 import json
 import logging
 import os
+import re
 import sys
 
 from rdflib import Graph, Namespace, RDF, RDFS, OWL, URIRef
@@ -583,6 +587,102 @@ def check_profiles(report: Report, g: Graph, per_module: dict, terms: dict, conc
     report.section("profiles", problems, f"{len(paths)} optional ({'; '.join(lines)})")
 
 
+# --- 6c. gtm loader -----------------------------------------------------------
+
+
+def cypher_graph_names(script: str) -> tuple[set[str], set[str], set[str]]:
+    """Read the example's static patterns and graph property access.
+
+    This is not a Cypher grammar. It handles static labels, types and property
+    maps, named graph variables and WITH aliases (including coalesce and
+    head(collect(...))). It does not handle dynamic keys, dynamic labels, map
+    projections or subquery scopes. Keep this example in that subset. Strings
+    are masked before comments, so a URL or Message-ID cannot become syntax.
+    Parameter maps and UNWIND rows are not graph variables.
+    """
+    token = re.compile(r"'(?:\\.|''|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|//[^\n]*|/\*.*?\*/", re.S)
+    clean = token.sub(lambda m: ' ' * len(m[0]), script)
+    labels, types, keys = set(), set(), set()
+    node = re.compile(r'(?<![\w$])\(\s*(\w+)?\s*(?::\s*(\w+))?\s*(?=[{)])')
+    rel = re.compile(r'\[\s*(\w+)?\s*:\s*(\w+)\s*(?=[{\]])')
+    for statement in clean.split(';'):
+        graph_vars, patterns = set(), []
+        for pattern, found in ((node, labels), (rel, types)):
+            for hit in pattern.finditer(statement):
+                var, name = hit.groups()
+                if var:
+                    graph_vars.add(var)
+                if name:
+                    found.add(name)
+                patterns.append(hit.end())
+        # Propagate graph aliases, never aliases of parameter/row maps.
+        alias = re.compile(r'(?<![\w$.])(\b\w+|coalesce\([^()]*\)|head\(collect\(\s*\w+\s*\)\))\s+AS\s+(\w+)', re.I)
+        changed = True
+        while changed:
+            changed = False
+            for expression, name in alias.findall(statement):
+                inputs = set(re.findall(r'\b\w+\b', expression)) - {'coalesce', 'head', 'collect'}
+                if inputs and inputs <= graph_vars and name not in graph_vars:
+                    graph_vars.add(name)
+                    changed = True
+        for var, key in re.findall(r'(?<![\w$.])(\w+)\s*\.\s*(\w+)', statement):
+            if var in graph_vars:
+                keys.add(key)
+        # Each pattern ends just before its closing delimiter or property map.
+        for end in patterns:
+            if statement[end:end + 1] != '{':
+                continue
+            depth, pos = 1, end + 1
+            while pos < len(statement) and depth:
+                depth += (statement[pos] == '{') - (statement[pos] == '}')
+                pos += 1
+            keys.update(re.findall(r'\b(\w+)\s*:', statement[end + 1:pos - 1]))
+    return labels, types, keys
+
+
+def check_gtm_loader(report: Report, terms: dict) -> None:
+    problems = []
+    with open(os.path.join(HERE, 'neo4j-profile.json'), encoding='utf-8') as fh:
+        profile = json.load(fh)
+    with open(os.path.join(HERE, 'mappings', 'README.md'), encoding='utf-8') as fh:
+        readme = fh.read()
+    # Vendor labels must be listed as table cells, not merely mentioned in prose.
+    vendor_labels = set(re.findall(r'\|\s*`([A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*)`\s*\|', readme))
+    with open(os.path.join(HERE, 'examples', 'gtm', 'load.cypher'), encoding='utf-8') as fh:
+        labels, types, keys = cypher_graph_names(fh.read())
+    for label in sorted(labels - set(profile['labels'])):
+        if not re.fullmatch(r'[A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*', label) or label not in vendor_labels:
+            problems.append(f'load.cypher: undeclared or unlisted label {label}')
+    for name in sorted(types - set(profile['relationshipTypes'])):
+        problems.append(f'load.cypher: unknown relationship type {name}')
+    for key in sorted(keys - set(profile['properties']) - {'id'}):
+        problems.append(f'load.cypher: unknown graph property key {key}')
+    with open(os.path.join(HERE, 'examples', 'gtm', 'tables.sql'), encoding='utf-8') as fh:
+        sql = fh.read()
+    for term in re.findall(r'--\s*xeo:(\w+)', sql):
+        if XEO[term] not in terms:
+            problems.append(f'tables.sql: undeclared term {term}')
+    # The sketch uses one column per line. Table constraints are not columns;
+    # this deliberately does not parse arbitrary SQL or inline CREATE TABLEs.
+    in_table, columns = False, 0
+    for number, line in enumerate(sql.splitlines(), 1):
+        if re.match(r'CREATE TABLE\s', line, re.I):
+            in_table = True
+            continue
+        if line.startswith(');'):
+            in_table = False
+        if not in_table or not re.match(r'\s+\w+\s+\w+', line):
+            continue
+        if re.match(r'\s*(CHECK|UNIQUE|FOREIGN|PRIMARY|CONSTRAINT|EXCLUDE)\b', line, re.I):
+            continue
+        columns += 1
+        if not re.search(r'--\s*(?:xeo:\w+|implementation)\s*$', line):
+            problems.append(f'tables.sql:{number}: column lacks an XEO or implementation comment')
+    report.section('gtm loader', problems,
+                   f'{len(labels)} labels, {len(types)} relationship types, {len(keys)} property keys; '
+                   f'{columns} SQL columns annotated')
+
+
 # --- 2b. modules -------------------------------------------------------------
 
 CORE = "xeo-core.ttl"
@@ -680,6 +780,7 @@ def main() -> int:
     check_generated(report)
     check_examples(report, g, per_module, terms, concepts)
     check_profiles(report, g, per_module, terms, concepts)
+    check_gtm_loader(report, terms)
     note_drafts(g, terms)
     print()
     if report.failures:

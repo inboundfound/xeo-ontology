@@ -308,3 +308,9 @@ xeo:OwnerChange a owl:Class ;
     xeo:canonicalStore "bigquery" ;
     xeo:termStatus "extension" ;
     dct:description "A CRM record being reassigned from one owner to another: happened at a time, immutable once recorded. Carries crmRecordRef, ownerRef (the owner it was assigned to), occurredAt, and method saying how the row was obtained, as on a StageTransition. One row per reassignment. Read from the CRM's history, so every CRM can fill it and none states it as a field." .
+
+# --- Unreleased: CRM and GTM party layer (draft, 2026-12-23) ---
+
+# A pipeline CRM pointer is a source record pointer; crmSystem names the CRM subset.
+xeo:crmRecordRef rdfs:subPropertyOf xeo:sourceRecordRef .
+xeo:crmSystem rdfs:seeAlso xeo:sourceSystem .

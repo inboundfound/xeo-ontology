@@ -232,7 +232,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `Website` | `xeo:Website` | entity | core | `id` or `origin` |
 | `WorkItem` (draft) | `xeo:WorkItem` | entity | work |  |
 
-### Relationship types (192)
+### Relationship types (194)
 
 `open` means the ontology leaves that side unconstrained. A concept slot may also be stored as a property key holding the concept's code.
 
@@ -353,7 +353,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `MAGNITUDE_METRIC` | `xeo:magnitudeMetric` | `Gap` | `Metric` | derivation | decision |
 | `MAGNITUDE_UNIT` | `xeo:magnitudeUnit` | `Gap` | `skos:Concept` (concept slot) | derivation | decision |
 | `MEASURES` | `xeo:measures` | `Experiment` | `MetricTarget` | episode | work |
-| `MEMBER_OF` (draft) | `xeo:memberOf` | `Person` | `Organization` | entity | knowledge |
+| `MEMBER_OF` (draft) | `xeo:memberOf` | `Person` | `Organization` | entity | core |
 | `MENTIONS` | `xeo:mentions` | `LLMResponse` | `Brand` | observation | visibility |
 | `METRIC_TYPE` | `xeo:metricType` | `Metric` | `skos:Concept` (concept slot) | norm | core |
 | `NEXT_STAGE` | `xeo:nextStage` | `Stage` | `Stage` | norm | decision |
@@ -369,6 +369,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `OWNS` | `xeo:owns` | `Organization` | `Brand` · `Project` · `Website` | entity | core |
 | `PART_OF` | `xeo:partOf` | `URL` | `Website` | entity | core |
 | `PRECEDENT_FOR` | `xeo:precedentFor` | `Experiment` | `Experiment` | derivation | analysis |
+| `PRIMARY_DOMAIN` (draft) | `xeo:primaryDomain` | `Organization` | `Domain` | entity | core |
 | `PRIMARY_METRIC` (draft) | `xeo:primaryMetric` | `Experiment` | `Metric` | episode | experiments |
 | `PRODUCED_BY_MODEL` | `xeo:producedByModel` | open | `Model` | observation | core |
 | `PRODUCED_IN_SESSION` (draft) | `xeo:producedInSession` | `Deliverable` | `AgentSession` | episode | agentic |
@@ -411,6 +412,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `TESTS_TACTIC` (draft) | `xeo:testsTactic` | `Arm` | `Tactic` | episode | experiments |
 | `TIME_ANCHOR` | `xeo:timeAnchor` | `Metric` | `http://www.w3.org/1999/02/22-rdf-syntax-ns#Property` | norm | core |
 | `TOUCH_LANDING_URL` | `xeo:touchLandingUrl` | `Touchpoint` | `URL` | observation | attribution |
+| `TOUCH_OF` (draft) | `xeo:touchOf` | `Touchpoint` | `Organization` · `Person` | observation | attribution |
 | `TRACES_TO` (draft) | `xeo:tracesTo` | `WorkItem` | `Recommendation` · `Spec` | entity | work |
 | `TRACKS_PROMPT` | `xeo:tracksPrompt` | `Website` | `Prompt` | entity | visibility |
 | `TRANSCRIPT_OF` (draft) | `xeo:transcriptOf` | `Transcript` | `Recording` | episode | knowledge |
@@ -431,7 +433,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `VISIBILITY_FOR` | `xeo:visibilityFor` | `Prompt` | `Brand` | observation | visibility |
 | `WITHIN_PROJECT` (draft) | `xeo:withinProject` | `Spec` | `Project` | entity | work |
 
-### Property keys (292)
+### Property keys (307)
 
 | Property key | Datatype | Values from | Layer | Module |
 |---|---|---|---|---|
@@ -558,6 +560,9 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `effectiveN` (draft) | `xsd:decimal` |  | derivation | experiments |
 | `elementKind` (draft) | `xsd:string` | `elementKind` | entity | design |
 | `eligibleTouchType` | `xsd:string` |  | norm | attribution |
+| `emailAddress` (draft) | `xsd:string` |  | entity | core |
+| `emailVerificationStatus` (draft) | `xsd:string` | `emailVerificationStatus` | derivation | core |
+| `emailVerifiedAt` (draft) | `xsd:dateTime` |  | derivation | core |
 | `embeddedAt` | `xsd:dateTime` |  | derivation | core |
 | `embeddingDim` | `xsd:integer` |  | derivation | core |
 | `embeddingModel` | `xsd:string` |  | derivation | core |
@@ -566,6 +571,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `enforcementDecision` (draft) | `xsd:string` | `hookDecision` | episode | agentic |
 | `enforcementPoint` (draft) | `xsd:string` | `enforcementPoint` | norm | agentic |
 | `engagementType` | `xsd:string` | `engagementType` | entity | work |
+| `enrichedAt` (draft) | `xsd:dateTime` |  | observation | core |
 | `enteredAt` | `xsd:dateTime` |  | episode | sales |
 | `entityRef` | `xsd:string` |  | entity | core |
 | `errorClass` (draft) | `xsd:string` |  | observation | agentic |
@@ -575,12 +581,14 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `failureClass` (draft) | `xsd:string` | `failureClass` | episode | experiments |
 | `failureMode` (draft) | `xsd:string` | `failureMode` | norm | agentic |
 | `failureSignature` (draft) | `xsd:string` |  | derivation | agentic |
+| `familyName` (draft) | `xsd:string` |  | entity | core |
 | `fetchedAt` | `xsd:dateTime` |  | observation | core |
 | `fired` | `xsd:boolean` |  | derivation | decision |
 | `firstSeenAt` | `xsd:dateTime` |  | observation | core |
 | `firstTouchChannel` | `xsd:string` | `acquisitionChannel` | derivation | attribution |
 | `forecastCategory` (extension) | `xsd:string` | `forecastCategory` | interpretation | sales |
 | `fromStageRef` | `xsd:string` |  | episode | sales |
+| `givenName` (draft) | `xsd:string` |  | entity | core |
 | `graderKind` (draft) | `xsd:string` | `graderKind` | entity | experiments |
 | `grossAmount` | `xsd:decimal` |  | observation | attribution |
 | `h1` | `xsd:string` |  | observation | core |
@@ -593,6 +601,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `interventionQuota` | `xsd:integer` |  | entity | work |
 | `isBaseline` (draft) | `xsd:boolean` |  | entity | experiments |
 | `isPrimary` | `xsd:boolean` |  | interpretation | work |
+| `jobTitle` (draft) | `xsd:string` |  | observation | core |
 | `lastSeenAt` | `xsd:dateTime` |  | observation | core |
 | `lastSeenCrawlId` | `xsd:string` |  | episode | core |
 | `latencyMs` (draft) | `xsd:decimal` |  | observation | agentic |
@@ -627,6 +636,8 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `origin` | `xsd:string` |  | entity | core |
 | `outcomeJudgedBy` | `xsd:string` | `outcomeJudgedBy` | interpretation | attribution |
 | `outputTokens` (draft) | `xsd:integer` |  | observation | agentic |
+| `outreachSequenceRef` (draft) | `xsd:string` |  | entity | attribution |
+| `outreachStep` (draft) | `xsd:integer` |  | observation | attribution |
 | `ownerRef` | `xsd:string` |  | entity | sales |
 | `pageRank` | `xsd:decimal` |  | derivation | analysis |
 | `paidAmount` | `xsd:decimal` |  | observation | attribution |
@@ -635,11 +646,13 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `percentileValue` (extension) | `xsd:decimal` |  | norm | core |
 | `periodEnd` | `xsd:date` |  | derivation | core |
 | `periodStart` | `xsd:date` |  | derivation | core |
+| `personName` (draft) | `xsd:string` |  | entity | core |
 | `pipelineRef` | `xsd:string` |  | entity | sales |
 | `position` | `xsd:integer` |  | observation | core |
 | `practiceKind` | `xsd:string` | `practiceKind` | norm | decision |
 | `practiceOutcome` | `xsd:string` | `practiceOutcome` | derivation | decision |
 | `preRegistrationRef` (draft) | `xsd:string` |  | episode | experiments |
+| `profileUrl` (draft) | `xsd:string` |  | entity | core |
 | `projection` | `xsd:string` |  | episode | analysis |
 | `quoteValue` | `xsd:decimal` |  | interpretation | attribution |
 | `ranAt` | `xsd:dateTime` |  | episode | analysis |
@@ -655,6 +668,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `refundedAmount` | `xsd:decimal` |  | observation | attribution |
 | `rel` | `xsd:string` |  | observation | core |
 | `relativeChange` | `xsd:decimal` |  | derivation | decision |
+| `replyCategory` (draft) | `xsd:string` | `replyCategory` | interpretation | attribution |
 | `requestedModel` (draft) | `xsd:string` |  | entity | agentic |
 | `responses` | `xsd:integer` |  | observation | visibility |
 | `result` | `xsd:string` | `outcomeResult` | observation | decision |
@@ -672,6 +686,8 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `shippingAmount` | `xsd:decimal` |  | observation | attribution |
 | `similarity` | `xsd:decimal` |  | derivation | analysis |
 | `source` | `xsd:string` | `practiceSource` | norm | decision |
+| `sourceRecordRef` (draft) | `xsd:string` |  | entity | core |
+| `sourceSystem` (draft) | `xsd:string` | `sourceSystem` | entity | core |
 | `specKind` (draft) | `xsd:string` | `specKind` | entity | work |
 | `spendAmount` | `xsd:decimal` |  | observation | attribution |
 | `spendLevel` | `xsd:string` | `spendLevel` | observation | attribution |
@@ -710,6 +726,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `toolSetDigest` (draft) | `xsd:string` |  | entity | agentic |
 | `toolSource` (draft) | `xsd:string` | `toolSource` | episode | agentic |
 | `touchChannel` | `xsd:string` |  | derivation | attribution |
+| `touchDirection` (draft) | `xsd:string` | `touchDirection` | observation | attribution |
 | `touchType` | `xsd:string` | `touchType` | observation | attribution |
 | `trialBlock` (draft) | `xsd:string` |  | episode | experiments |
 | `trialReplicate` (draft) | `xsd:integer` |  | episode | experiments |
@@ -728,7 +745,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `weightedAmount` (extension) | `xsd:decimal` |  | derivation | sales |
 | `wordCount` | `xsd:integer` |  | derivation | core |
 
-### Reference schemes (85)
+### Reference schemes (89)
 
 | Scheme | Codes |
 |---|---|
@@ -764,6 +781,7 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `device` | `desktop` · `mobile` · `tablet` |
 | `effort` | `hours` · `days` · `weeks` · `quarter` |
 | `elementKind` | `color` · `component` · `iconography` · `illustration` · `imagery` · `layout` · `logo` · `motion` · `navigation` · `pattern` · `typography` |
+| `emailVerificationStatus` | `catch_all` · `invalid` · `unavailable` · `unverified` · `verified` |
 | `enforcementPoint` | `config` · `hook` · `permission_rule` · `prompt` · `proxy` · `tool` |
 | `engagementType` | `oneoff` · `retainer` |
 | `execution` | `advised` · `ours` |
@@ -801,11 +819,13 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `recommendationStatus` | `pending` · `in_progress` · `blocked` · `cancelled` · `completed` |
 | `recordOrigin` | `api` · `form` · `import` · `integration` · `manual` |
 | `referenceKind` | `link` · `mention` |
+| `replyCategory` | `do_not_contact` · `information_request` · `interested` · `meeting_request` · `not_interested` · `other` · `out_of_office` · `wrong_person` |
 | `revenueBasis` | `gross` · `net_of_refunds` · `paid` |
 | `searchIntent` | `commercial_investigation` · `informational` · `navigational` · `transactional` |
 | `sentiment` | `mixed` · `negative` · `neutral` · `positive` |
 | `serpResultType` | `ai_overview` · `featured_snippet` · `image` · `knowledge_panel` · `local_pack` · `organic` · `paid` · `people_also_ask` · `related_search` · `shopping` · `top_stories` · `video` |
 | `similarityBasis` | `lexical` · `links` · `shared_terms` · `structural_embedding` · `text_embedding` |
+| `sourceSystem` | `apollo` · `attio` · `close` · `dynamics365` · `fullenrich` · `hubspot` · `millionverifier` · `other` · `pipedrive` · `salesforce` · `smartlead` · `vayne` · `zoho` · `zoominfo` |
 | `specKind` | `design` · `functional_requirements` · `plan` · `prd` |
 | `spendLevel` | `ad` · `ad_set` · `campaign` |
 | `stageSlot` | `deal_stage` · `lead_status` · `lifecycle` |
@@ -815,7 +835,8 @@ Generated from XEO 0.8.1. Do not edit between the markers; run `tools/gen_profil
 | `tokenTier` | `component` · `primitive` · `semantic` |
 | `tokenType` | `boolean` · `border` · `color` · `cubicBezier` · `dimension` · `duration` · `fontFamily` · `fontWeight` · `gradient` · `number` · `shadow` · `string` · `strokeStyle` · `transition` · `typography` |
 | `toolSource` | `builtin` · `mcp` · `plugin` |
-| `touchType` | `ad_click` · `ad_view` · `call` · `chat` · `email` · `email_open` · `form` · `meeting` · `offline` · `other` · `text_message` · `visit` |
+| `touchDirection` | `inbound` · `outbound` |
+| `touchType` | `ad_click` · `ad_view` · `call` · `chat` · `email` · `email_click` · `email_open` · `email_reply` · `form` · `meeting` · `offline` · `other` · `social_message` · `text_message` · `visit` |
 | `xeoLayer` | `entity` · `episode` · `observation` · `derivation` · `interpretation` · `norm` |
 
 <!-- END GENERATED -->

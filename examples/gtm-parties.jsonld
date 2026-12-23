@@ -1,0 +1,158 @@
+{
+  "@context": [
+    "../context.jsonld",
+    {
+      "ex": "https://example.com/graph/",
+      "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+      "Edge": "rdf:Statement",
+      "start": {
+        "@id": "rdf:subject",
+        "@type": "@id"
+      },
+      "edge": {
+        "@id": "rdf:predicate",
+        "@type": "@vocab"
+      },
+      "end": {
+        "@id": "rdf:object",
+        "@type": "@id"
+      }
+    }
+  ],
+  "@graph": [
+    {
+      "id": "person:https://www.linkedin.com/in/ana-reyes-example",
+      "type": "Person",
+      "emailAddress": "ana.reyes@northwindfab.example",
+      "emailVerificationStatus": "verified",
+      "emailVerifiedAt": "2026-12-22T12:00:00Z",
+      "familyName": "Reyes",
+      "givenName": "Ana",
+      "jobTitle": "VP Finance",
+      "personName": "Ana Reyes",
+      "profileUrl": "https://www.linkedin.com/in/ana-reyes-example",
+      "memberOf": "org:northwindfab.example"
+    },
+    {
+      "id": "person:https://www.linkedin.com/in/ben-okafor-example",
+      "type": "Person",
+      "emailAddress": "ben.okafor@bluepeak.example",
+      "emailVerificationStatus": "verified",
+      "emailVerifiedAt": "2026-12-22T12:00:00Z",
+      "familyName": "Okafor",
+      "givenName": "Ben",
+      "jobTitle": "Operations Director",
+      "personName": "Ben Okafor",
+      "profileUrl": "https://www.linkedin.com/in/ben-okafor-example"
+    },
+    {
+      "id": "org:northwindfab.example",
+      "type": "Organization",
+      "name": "Northwind Fabrication",
+      "profileUrl": "https://www.linkedin.com/company/northwind-fabrication-example",
+      "primaryDomain": "ex:gtm-northwind-domain"
+    },
+    {
+      "id": "ex:gtm-northwind-domain",
+      "type": "Domain",
+      "name": "northwindfab.example"
+    },
+    {
+      "id": "hubspot:1001:person:101",
+      "emailAddress": "ana.reyes@northwindfab.example",
+      "familyName": "Reyes",
+      "givenName": "Ana",
+      "jobTitle": "Controller",
+      "personName": "Ana Reyes",
+      "profileUrl": "https://www.linkedin.com/in/ana-reyes-example",
+      "sourceRecordRef": "hubspot:1001:person:101",
+      "sourceSystem": "hubspot",
+      "refersTo": "person:https://www.linkedin.com/in/ana-reyes-example"
+    },
+    {
+      "id": "apollo:acct-1:person:a-ana",
+      "emailAddress": "ana.reyes@northwindfab.example",
+      "emailVerificationStatus": "verified",
+      "emailVerifiedAt": "2026-12-22T12:00:00Z",
+      "enrichedAt": "2026-12-22T12:00:00Z",
+      "familyName": "Reyes",
+      "givenName": "Ana",
+      "jobTitle": "VP Finance",
+      "personName": "Ana Reyes",
+      "profileUrl": "https://www.linkedin.com/in/ana-reyes-example",
+      "sourceRecordRef": "apollo:acct-1:person:a-ana",
+      "sourceSystem": "apollo",
+      "refersTo": "person:https://www.linkedin.com/in/ana-reyes-example"
+    },
+    {
+      "id": "smartlead:sl-1:person:301",
+      "emailAddress": "ana.reyes@northwindfab.example",
+      "familyName": "Reyes",
+      "givenName": "Ana",
+      "jobTitle": "Controller",
+      "name": "Northwind Fabrication",
+      "personName": "Ana Reyes",
+      "profileUrl": "https://www.linkedin.com/in/ana-reyes-example",
+      "sourceRecordRef": "smartlead:sl-1:person:301",
+      "sourceSystem": "smartlead",
+      "refersTo": "person:https://www.linkedin.com/in/ana-reyes-example"
+    },
+    {
+      "id": "smartlead:sl-1:message:ana-1@example.com",
+      "type": "Touchpoint",
+      "occurredAt": "2026-12-23T09:00:00Z",
+      "outreachSequenceRef": "smartlead:sl-1:campaign:4242",
+      "outreachStep": 1,
+      "sourceRecordRef": "smartlead:sl-1:message:ana-1@example.com",
+      "sourceSystem": "smartlead",
+      "touchDirection": "outbound",
+      "touchType": "email",
+      "touchOf": "person:https://www.linkedin.com/in/ana-reyes-example"
+    },
+    {
+      "id": "smartlead:sl-1:message:ana-reply@example.com",
+      "type": "Touchpoint",
+      "occurredAt": "2026-12-23T10:00:00Z",
+      "outreachSequenceRef": "smartlead:sl-1:campaign:4242",
+      "outreachStep": 1,
+      "replyCategory": "meeting_request",
+      "sourceRecordRef": "smartlead:sl-1:message:ana-reply@example.com",
+      "sourceSystem": "smartlead",
+      "touchDirection": "inbound",
+      "touchType": "email_reply",
+      "touchOf": "person:https://www.linkedin.com/in/ana-reyes-example"
+    },
+    {
+      "id": "smartlead:sl-1:consent:ben.okafor@bluepeak.example:2026-12-23T12:00:00Z",
+      "type": "Consent",
+      "consentPurpose": "email_marketing",
+      "consentRecordedAt": "2026-12-23T12:00:00Z",
+      "consentSource": "api",
+      "consentStatus": "denied",
+      "consentSubject": "person:https://www.linkedin.com/in/ben-okafor-example"
+    },
+    {
+      "type": "Edge",
+      "start": "smartlead:sl-1:person:301",
+      "edge": "refersTo",
+      "end": "person:https://www.linkedin.com/in/ana-reyes-example",
+      "method": "profile-url-match",
+      "confidence": "1.0"
+    },
+    {
+      "type": "Edge",
+      "start": "apollo:acct-1:person:a-ana",
+      "edge": "refersTo",
+      "end": "person:https://www.linkedin.com/in/ana-reyes-example",
+      "method": "profile-url-match",
+      "confidence": "1.0"
+    },
+    {
+      "type": "Edge",
+      "start": "hubspot:1001:person:101",
+      "edge": "refersTo",
+      "end": "person:https://www.linkedin.com/in/ana-reyes-example",
+      "method": "created-from-record"
+    }
+  ]
+}

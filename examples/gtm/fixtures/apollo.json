@@ -1,0 +1,45 @@
+{
+  "account": "acct-1",
+  "receivedAt": "2026-12-22T12:00:00Z",
+  "responses": [
+    {
+      "person": {
+        "id": "a-ana",
+        "first_name": "Ana",
+        "last_name": "Reyes",
+        "name": "Ana Reyes",
+        "title": "VP Finance",
+        "email": "ANA.REYES@northwindfab.example",
+        "email_status": "verified",
+        "linkedin_url": "HTTP://WWW.LINKEDIN.COM/IN/ANA-REYES-EXAMPLE/?trk=fictional#bio",
+        "match_confidence": 0.97,
+        "organization": {
+          "id": "a-northwind",
+          "name": "Northwind Fabrication",
+          "primary_domain": "northwindfab.example",
+          "website_url": "https://www.northwindfab.example/",
+          "linkedin_url": "https://www.linkedin.com/company/northwind-fabrication-example/"
+        }
+      }
+    },
+    {
+      "person": {
+        "id": "a-ben",
+        "first_name": "Ben",
+        "last_name": "Okafor",
+        "name": "Ben Okafor",
+        "title": "Operations Director",
+        "email": "email_not_unlocked@domain.com",
+        "email_status": "verified",
+        "linkedin_url": "https://www.linkedin.com/in/ben-okafor-example/",
+        "organization": {
+          "id": "a-bluepeak",
+          "name": "Bluepeak Tooling",
+          "primary_domain": "bluepeak.example",
+          "website_url": "https://bluepeak.example",
+          "linkedin_url": "https://www.linkedin.com/company/bluepeak-tooling-example/"
+        }
+      }
+    }
+  ]
+}

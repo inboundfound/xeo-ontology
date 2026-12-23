@@ -560,3 +560,78 @@ xeosh:DesignDecisionShape a sh:NodeShape ;
         sh:path xeo:underDirection ; sh:maxCount 1 ;
         sh:message "A xeo:DesignDecision holds under at most one xeo:DesignDirection."
     ] .
+
+# --- Unreleased: CRM and GTM party layer (draft, 2026-12-23) ---
+
+xeosh:EmailAddressShape a sh:NodeShape ;
+    rdfs:label "email addresses are lower-case addresses" ;
+    sh:targetSubjectsOf xeo:emailAddress ;
+    sh:property [ sh:path xeo:emailAddress ;
+        sh:pattern "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" ;
+        sh:message "emailAddress must be an address."
+    ] ;
+    sh:property [ sh:path xeo:emailAddress ; sh:pattern "^[^A-Z]*$" ;
+        sh:message "emailAddress is lower-cased."
+    ] ;
+    sh:property [ sh:path xeo:emailAddress ;
+        sh:not [ sh:hasValue "email_not_unlocked@domain.com" ] ;
+        sh:message "emailAddress is never Apollo's placeholder for a hidden address."
+    ] .
+
+xeosh:ProfileUrlShape a sh:NodeShape ;
+    rdfs:label "profile URLs are normalized" ;
+    sh:targetSubjectsOf xeo:profileUrl ;
+    sh:property [ sh:path xeo:profileUrl ;
+        sh:pattern "^https://[^/?#]+/[^?#]*[^/?#]$" ;
+        sh:message "profileUrl uses https, with no query, fragment or trailing slash."
+    ] .
+
+xeosh:PrimaryDomainShape a sh:NodeShape ;
+    rdfs:label "primaryDomain points to a Domain" ;
+    sh:targetSubjectsOf xeo:primaryDomain ;
+    sh:property [ sh:path xeo:primaryDomain ; sh:class xeo:Domain ] .
+
+xeosh:OrganizationPrimaryDomainShape a sh:NodeShape ;
+    rdfs:label "an Organization has at most one primary domain" ;
+    sh:targetClass xeo:Organization ;
+    sh:property [ sh:path xeo:primaryDomain ; sh:maxCount 1 ] .
+
+xeosh:EmailVerificationStatusShape a sh:NodeShape ;
+    rdfs:label "email verification status is a reference code" ;
+    sh:targetSubjectsOf xeo:emailVerificationStatus ;
+    sh:property [ sh:path xeo:emailVerificationStatus ;
+        sh:in ( "verified" "catch_all" "unverified" "invalid" "unavailable" )
+    ] .
+
+xeosh:TouchDirectionShape a sh:NodeShape ;
+    rdfs:label "touch direction is inbound or outbound" ;
+    sh:targetSubjectsOf xeo:touchDirection ;
+    sh:property [ sh:path xeo:touchDirection ; sh:in ( "outbound" "inbound" ) ] .
+
+xeosh:ReplyCategoryShape a sh:NodeShape ;
+    rdfs:label "reply category is a reference code" ;
+    sh:targetSubjectsOf xeo:replyCategory ;
+    sh:property [ sh:path xeo:replyCategory ;
+        sh:in ( "interested" "meeting_request" "information_request" "not_interested"
+                "out_of_office" "wrong_person" "do_not_contact" "other" )
+    ] .
+
+xeosh:OutreachStepShape a sh:NodeShape ;
+    rdfs:label "outreach steps are integers from 1" ;
+    sh:targetSubjectsOf xeo:outreachStep ;
+    sh:property [ sh:path xeo:outreachStep ; sh:datatype xsd:integer ; sh:minInclusive 1 ] .
+
+xeosh:TouchOfShape a sh:NodeShape ;
+    rdfs:label "touchOf names a party" ;
+    sh:targetSubjectsOf xeo:touchOf ;
+    sh:property [ sh:path xeo:touchOf ;
+        sh:or ( [ sh:class xeo:Person ] [ sh:class xeo:Organization ] )
+    ] .
+
+xeosh:ReplyIsInboundShape a sh:NodeShape ;
+    rdfs:label "a reply category belongs to an inbound Touchpoint" ;
+    sh:targetSubjectsOf xeo:replyCategory ;
+    sh:class xeo:Touchpoint ;
+    sh:property [ sh:path xeo:touchDirection ; sh:hasValue "inbound" ;
+        sh:message "A replyCategory sits on an inbound Touchpoint."
+    ] .

@@ -7,6 +7,33 @@ and corrects prose; a domain or range is not narrowed.
 
 Versions before 0.6.0 are reconstructed from the git history.
 
+## Unreleased — CRM and GTM party layer (draft)
+
+Neutral party basics in core: names, email, job title, profile URL, primary domain,
+source record pointers, enrichment time and email verification. Outreach in attribution:
+the party a touch was with, direction, sequence, step and reply category. Every new term
+and scheme is draft. No version changes; this is unreleased.
+
+- **`memberOf` moves from knowledge to core.** It is draft. CRM loaders need it with core
+  alone. Its old block is replaced by the same number of comment lines.
+- **Two widenings.** `outcomeJudgedBy` gains `Touchpoint` in its `domainIncludes`;
+  `touchType` gains `email_reply`, `email_click` and `social_message`.
+- **Records and parties.** `crmRecordRef` is a subproperty of `sourceRecordRef`. A record
+  of a party remains a vendor-labelled node that `REFERS_TO` its canonical party.
+  An activity is a `Touchpoint` keyed by `sourceRecordRef`, with the same string as `id`.
+  Neutral values on a party follow the implementation's survivorship rule, kept per field.
+- **Mappings and examples.** HubSpot contact, company and email fields; new Apollo and
+  Smartlead mappings. A fictional loader runs in Neo4j 5 and Relate; a Postgres sketch
+  keeps field choices and their sources. Shapes check the neutral values. CI checks
+  the loader's graph names and every SQL column's term comment.
+- **Sources.** `xeos:sourceSystem` lists the CRMs (the same codes as `xeos:crmSystem`) and
+  the prospecting, sending, enrichment and verification tools: Apollo, Smartlead, ZoomInfo,
+  FullEnrich, MillionVerifier and Vayne.
+- **Not added.** No canonical Deal: the 0.7 plan keeps deals as records. No vendor
+  taxonomies for seniority, industry or headcount. No new module.
+
+Nothing released is renamed, removed, retyped or narrowed.
+
 ## 0.8.1 — each label's key is in the profile (2026-11-23)
 
 A patch from loading XEO into a property-graph database (Relate) from `neo4j-profile.json`

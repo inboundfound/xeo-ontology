@@ -1,0 +1,280 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xeo:  <https://xeoontology.org/xeo#> .
+@prefix xeos: <https://xeoontology.org/schemes#> .
+
+# --- Unreleased: CRM and GTM party layer (draft, 2026-12-23) ---
+
+# A mapping, not part of the ontology. See mappings/README.md.
+xeos:smartlead a skos:ConceptScheme ;
+    skos:prefLabel "Smartlead leads and outreach"@en ;
+    xeo:termStatus "draft" ;
+    dct:description "Lead fields, message history and webhook events. The docs give two lead status lists: STARTED/INPROGRESS/COMPLETED/PAUSED/STOPPED in the API reference, and NOT_CONTACTED/IN_PROGRESS/INTERESTED and others in the lead-management guide. Lead campaign status is not mapped: it is the enrollment's state and has no XEO slot. A campaign id points to an outreach sequence, not delivery work." ;
+    dct:source "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23); https://api.smartlead.ai/api-reference/campaigns/add-leads (read 2026-12-23); https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23); https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23); https://api.smartlead.ai/core/leads (read 2026-12-23)" .
+
+xeos:smartlead-lead-id a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "id" ;
+    skos:prefLabel "id"@en ;
+    skos:definition "The lead's id."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:sourceRecordRef ;
+    skos:narrowMatch xeo:sourceRecordRef ;
+    skos:scopeNote "Write smartlead:<account>:person:<id>. The lead record resolves to a canonical Person."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-lead-email a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "email" ;
+    skos:prefLabel "email"@en ;
+    skos:definition "The lead's email address."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:emailAddress ;
+    skos:exactMatch xeo:emailAddress ;
+    skos:scopeNote "Lower-case and trim before loading."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-lead-first_name a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "first_name" ;
+    skos:prefLabel "first_name"@en ;
+    skos:definition "The lead's given name."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:givenName ;
+    skos:exactMatch xeo:givenName ;
+    skos:scopeNote "Keep the name as the lead record states it."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-lead-last_name a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "last_name" ;
+    skos:prefLabel "last_name"@en ;
+    skos:definition "The lead's family name."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:familyName ;
+    skos:exactMatch xeo:familyName ;
+    skos:scopeNote "Keep the name as the lead record states it."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-lead-company_name a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "company_name" ;
+    skos:prefLabel "company_name"@en ;
+    skos:definition "A company name on the lead."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:name ;
+    skos:relatedMatch xeo:name ;
+    skos:scopeNote "Free text. It names the Organization the Person is memberOf only after resolution; an associated company record wins."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-lead-company_url a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "company_url" ;
+    skos:prefLabel "company_url"@en ;
+    skos:definition "The lead's company URL."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:primaryDomain ;
+    skos:closeMatch xeo:primaryDomain ;
+    skos:scopeNote "Reduce the URL to the registrable domain and link to a Domain node."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-lead-website a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "website" ;
+    skos:prefLabel "website"@en ;
+    skos:definition "Company website."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:primaryDomain ;
+    skos:relatedMatch xeo:primaryDomain ;
+    skos:scopeNote "Reduce the URL to its registrable domain."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/campaigns/add-leads (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-lead-linkedin_profile a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "linkedin_profile" ;
+    skos:prefLabel "linkedin_profile"@en ;
+    skos:definition "The lead's LinkedIn profile URL."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:profileUrl ;
+    skos:narrowMatch xeo:profileUrl ;
+    skos:scopeNote "LinkedIn only. Normalize the URL before matching."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/campaigns/add-leads (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-lead-custom_fields-job_title a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "custom_fields.job_title" ;
+    skos:prefLabel "custom_fields.job_title"@en ;
+    skos:definition "A job title in the examples of custom lead fields."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:jobTitle ;
+    skos:closeMatch xeo:jobTitle ;
+    skos:scopeNote "Smartlead has no standard title field. Its own examples use job_title; this is a convention, not a contract."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/campaigns/add-leads (read 2026-12-23)" ;
+    xeo:mappingConfidence "inferred" .
+
+xeos:smartlead-lead-is_unsubscribed a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "is_unsubscribed" ;
+    skos:prefLabel "is_unsubscribed"@en ;
+    skos:definition "Whether the lead is globally unsubscribed."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:consentStatus ;
+    skos:narrowMatch xeo:consentStatus ;
+    skos:scopeNote "true = denied for consentPurpose email_marketing. unsubscribed_client_id_map scopes it per client, which this does not map."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/leads/get-by-campaign (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-history-type a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "type" ;
+    skos:prefLabel "type"@en ;
+    skos:definition "The history message's type."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:touchDirection ;
+    skos:closeMatch xeo:touchDirection ;
+    skos:scopeNote "history[].type: SENT = outbound; REPLY = inbound."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-history-time a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "time" ;
+    skos:prefLabel "time"@en ;
+    skos:definition "When the history message occurred."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:occurredAt ;
+    skos:exactMatch xeo:occurredAt ;
+    skos:scopeNote "history[].time, in UTC."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-history-email_seq_number a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "email_seq_number" ;
+    skos:prefLabel "email_seq_number"@en ;
+    skos:definition "The message's sequence step number."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:outreachStep ;
+    skos:exactMatch xeo:outreachStep ;
+    skos:scopeNote "history[].email_seq_number is a string in the response. Cast to integer, from 1."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-history-message_id a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "message_id" ;
+    skos:prefLabel "message_id"@en ;
+    skos:definition "The message's RFC 5322 Message-ID."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:sourceRecordRef ;
+    skos:narrowMatch xeo:sourceRecordRef ;
+    skos:scopeNote "history[].message_id identifies the touch. Write smartlead:<account>:message:<message_id>."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-campaign_id a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "campaign_id" ;
+    skos:prefLabel "campaign_id"@en ;
+    skos:definition "The campaign id in the request path."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:outreachSequenceRef ;
+    skos:exactMatch xeo:outreachSequenceRef ;
+    skos:scopeNote "Write smartlead:<account>:campaign:<campaign_id>. A Smartlead campaign is a sequence of emails to leads, not xeo:Campaign."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/campaigns/get-lead-history (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-event-EMAIL_SENT a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "EMAIL_SENT" ;
+    skos:prefLabel "EMAIL_SENT"@en ;
+    skos:definition "An email was sent."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:touchType ;
+    skos:narrowMatch xeo:touchType ;
+    skos:scopeNote "An event_type value. email, outbound."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-event-EMAIL_OPEN a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "EMAIL_OPEN" ;
+    skos:prefLabel "EMAIL_OPEN"@en ;
+    skos:definition "An email was opened."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:touchType ;
+    skos:narrowMatch xeo:touchType ;
+    skos:scopeNote "An event_type value. email_open."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-event-EMAIL_LINK_CLICK a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "EMAIL_LINK_CLICK" ;
+    skos:prefLabel "EMAIL_LINK_CLICK"@en ;
+    skos:definition "A tracked email link was clicked."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:touchType ;
+    skos:narrowMatch xeo:touchType ;
+    skos:scopeNote "An event_type value. email_click; any visit it led to is separate."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-event-EMAIL_REPLY a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "EMAIL_REPLY" ;
+    skos:prefLabel "EMAIL_REPLY"@en ;
+    skos:definition "A reply was received."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:touchType ;
+    skos:narrowMatch xeo:touchType ;
+    skos:scopeNote "An event_type value. email_reply, inbound."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-event-EMAIL_BOUNCE a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "EMAIL_BOUNCE" ;
+    skos:prefLabel "EMAIL_BOUNCE"@en ;
+    skos:definition "An email bounced."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:emailVerificationStatus ;
+    skos:narrowMatch xeo:emailVerificationStatus ;
+    skos:scopeNote "An event_type value. The payload is not documented. A hard bounce makes the address invalid; do not infer invalid from a soft bounce."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)" ;
+    xeo:mappingConfidence "inferred" .
+
+xeos:smartlead-event-LEAD_UNSUBSCRIBED a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "LEAD_UNSUBSCRIBED" ;
+    skos:prefLabel "LEAD_UNSUBSCRIBED"@en ;
+    skos:definition "A lead unsubscribed."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:consentStatus ;
+    skos:narrowMatch xeo:consentStatus ;
+    skos:scopeNote "An event_type value. denied for consentPurpose email_marketing. Record a new Consent, never edit an earlier one."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+
+xeos:smartlead-event-category a skos:Concept ;
+    skos:inScheme xeos:smartlead ;
+    skos:notation "category" ;
+    skos:prefLabel "category"@en ;
+    skos:definition "The category from LEAD_CATEGORY_UPDATED, with category.sentiment_type."@en ;
+    xeo:termStatus "draft" ;
+    xeo:fillsSlot xeo:replyCategory ;
+    skos:closeMatch xeo:replyCategory ;
+    skos:scopeNote "Default categories map by name; map custom categories per tenant. The payload does not say whether a person or auto-categorization set it, so outcomeJudgedBy is unknown."@en ;
+    dct:source "https://api.smartlead.ai/api-reference/webhooks/events (read 2026-12-23); https://api.smartlead.ai/core/leads (read 2026-12-23)" ;
+    xeo:mappingConfidence "documented" .
+

@@ -12,7 +12,9 @@ classifier reads.
 
 | File | Tool | Scheme |
 |---|---|---|
-| `hubspot-crm.ttl` | HubSpot CRM deal and contact properties | `xeos:hubspotCrm` |
+| `hubspot-crm.ttl` | HubSpot CRM deal, contact, company and email properties | `xeos:hubspotCrm` |
+| `apollo.ttl` | Apollo people and organizations | `xeos:apollo` |
+| `smartlead.ttl` | Smartlead leads, message history and webhook events | `xeos:smartlead` |
 | `gsc.ttl` | Google Search Console Search Analytics API | `xeos:gsc` |
 | `ga4.ttl` | Google Analytics 4 Data API | `xeos:ga4` |
 | `peec.ttl` | Peec AI Customer API (brands report) | `xeos:peec` |
@@ -34,7 +36,10 @@ classifier reads.
 
 ## Nothing here is verified
 
-Both research reports behind these files read documentation and ran no API call. So
+The original research reports read documentation and ran no API call. The new HubSpot
+internal names were read from a live portal properties API on 2026-12-23: definitions
+only, no record values. Their labels came from the KB pages. These are documented,
+not verified against live records. Apollo and Smartlead use the cited documentation. So
 `xeo:mappingConfidence` is `documented` or `inferred`, and never `verified`.
 
 - **documented**: the vendor's own documentation states the field and its meaning, and the report
@@ -48,8 +53,8 @@ Check a mapping against live output before a classifier is trained on it.
 
 ## What was left out
 
-Only rows the reports mark documented were transcribed. The rest are named here so that their
-absence is a statement and not an oversight.
+The reports' omissions and fields with no neutral slot are listed here. An inferred mapping
+says so on its concept.
 
 - **HubSpot**: `hs_analytics_source_data_1` (to `referringPlatform`; inferred), `hs_lead_status`,
   `deal_currency_code`, `hs_is_closed`, and the deal probability, forecast category, ARR and
@@ -58,6 +63,16 @@ absence is a statement and not an oversight.
   value except `AI_REFERRALS`, whose neutral channel the report does not state; the Analytics v2
   and Campaigns reporting fields (visits, contacts, sessionToContactRate, influencedContacts and
   others).
+- **Apollo**: `employment_history`, `seniority`, `departments`, `functions`,
+  `estimated_num_employees`, `industry`, `annual_revenue` and `technology_names` have no
+  XEO slot; their taxonomies stay with the vendor. `match_confidence` is a vendor score:
+  a loader may use it as evidence for the `REFERS_TO` edge's `confidence`, with a method
+  that says so. The example loader keeps its own match confidence and leaves this out.
+  `is_likely_to_engage` has no slot.
+- **Smartlead**: lead campaign status is the enrollment's state and has no slot.
+  The API reference lists STARTED/INPROGRESS/COMPLETED/PAUSED/STOPPED; the lead-management
+  guide lists NOT_CONTACTED/IN_PROGRESS/INTERESTED and others. Neither list is mapped.
+  `unsubscribed_client_id_map` has per-client scope; only global unsubscription is mapped.
 - **Google Search Console**: `dataState` (secondary source).
 - **Peec**: `win_rate` ("win" is not defined in the documentation read); the Data Studio
   connector's field of the same name as the API's visibility, which is a count (noted on the API
@@ -94,6 +109,10 @@ underscore, and the record type as the vendor names it.
 |---|---|---|
 | a HubSpot contact | `HUBSPOT_Contact` | `Person` |
 | a HubSpot company | `HUBSPOT_Company` | `Organization` |
+| an Apollo database person | `APOLLO_Person` | `Person` |
+| an Apollo organization | `APOLLO_Organization` | `Organization` |
+| a Smartlead lead | `SMARTLEAD_Lead` | `Person` |
+| an activity (HubSpot email engagement or Smartlead message) | `Touchpoint` | `TOUCH_OF` the canonical party |
 | a HubSpot deal | `HUBSPOT_Deal` | nothing: not a party |
 | a Hyros lead | `HYROS_Lead` | `Person` |
 | a SegMetrics visitor | `SEGMETRICS_Visitor` | `Person` |
@@ -101,22 +120,30 @@ underscore, and the record type as the vendor names it.
 - A record of a person or an organization has one `REFERS_TO` (`xeo:refersTo`) to the canonical
   `Person` or `Organization`, the core node that exists once per real party. Every system's copy
   of the same person points at the same node, the same way.
-- A deal, a task or any other record that is not a party is a vendor-labelled node with no
-  canonical counterpart. It links to the parties through the vendor's own associations.
+- A deal or a task is a vendor-labelled node with no canonical counterpart. It links to
+  the parties through the vendor's own associations.
+- An activity (a HubSpot email engagement or a Smartlead message) is written as a `Touchpoint`
+  keyed by `sourceRecordRef`, with `id` equal to it, and `TOUCH_OF` the canonical party.
 - The neutral pipeline properties (`crmRecordRef`, `dealAmount`, `stageRef`, `firstTouchChannel`,
-  ...) sit on the vendor-labelled node. The canonical node copies no vendor's fields.
+  ...) sit on the vendor-labelled node. The canonical node may carry neutral contact
+  values chosen by the implementation's survivorship rule. Vendor fields stay on the record.
 - `REFERS_TO` is a derivation and carries `method`: `system-key:<key>` where the systems share a
-  key, `email-match` or `name-match` where values were compared, `manual` where a person linked
-  them; and `confidence` where the method gives one.
+  key; `email-match`, `profile-url-match`, `domain-match` or `name-match` where values were
+  compared; `manual` where a person linked them; `created-from-record` where nothing matched
+  and the record founded a new party; and `confidence` where the method gives one.
 - Vendor labels are never XEO terms. They are the implementation's convention, like the files in
-  this folder, and the validator does not check them.
+  this folder. The validator checks the example loader against this table.
 
 ```cypher
 MERGE (p:Person {id: $personId})
-MERGE (c:HUBSPOT_Contact {crmRecordRef: $ref})
+MERGE (c:APOLLO_Person {sourceRecordRef: $ref})
 MERGE (c)-[r:REFERS_TO]->(p)
-SET r.method = 'email-match', r.confidence = 0.9
+SET r.method = 'profile-url-match', r.confidence = 1.0
 ```
+
+`examples/gtm/` loads HubSpot, Apollo and Smartlead fixtures in that order. It shows
+resolution, field choices, outreach and append-only consent in Cypher, and the same
+party layer with field provenance in Postgres.
 
 ## Adding a tool
 

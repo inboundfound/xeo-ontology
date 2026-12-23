@@ -207,7 +207,7 @@ xeo:outcomeJudgedBy a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     xeo:domainIncludes xeo:Call , xeo:BookedMeeting ;
     xeo:xeoLayer "interpretation" ;
-    dct:description "Who judged a callOutcome: person, rule or ai (xeos:outcomeJudgedBy)." .
+    dct:description "Who judged a callOutcome: person, rule or ai (xeos:outcomeJudgedBy). Also who judged a replyCategory on an inbound Touchpoint; absent where unknown." .
 
 xeo:RevenueEvent a owl:Class ;
     rdfs:label "Revenue Event" ;
@@ -481,3 +481,55 @@ xeo:referringPlatform a owl:DatatypeProperty ;
     xeo:xeoLayer "derivation" ;
     xeo:canonicalStore "crm" ;
     dct:description "The host of the platform behind a touch, in lower case (chatgpt.com, perplexity.ai). Says which assistant or site, where the channel says only what kind. A derivation by the same classifier that set the channel. Read beside touchChannel on a Touchpoint (since 0.7), or beside firstTouchChannel or latestTouchChannel on a record." .
+
+# --- Unreleased: CRM and GTM party layer (draft, 2026-12-23) ---
+
+# Outreach activity (sent emails, replies, opens, clicks and social messages) is a
+# Touchpoint with touchOf, touchDirection, outreachSequenceRef, outreachStep and,
+# on a reply, replyCategory. sourceRecordRef keys it; id is the same string.
+
+xeo:touchOf a owl:ObjectProperty ;
+    rdfs:label "touch of" ;
+    rdfs:domain xeo:Touchpoint ;
+    xeo:rangeIncludes xeo:Person , xeo:Organization ;
+    xeo:xeoLayer "observation" ;
+    xeo:termStatus "draft" ;
+    xeo:groundedIn "The sending tool's or CRM's activity record" ;
+    dct:description "The party a Touchpoint was with, where the source names it: an email's recipient or sender, or a call's other party. Not a Journey: a Journey is a stitched derivation; touchOf is what the record states. Usually reached through the party's record: the loader resolves that record's REFERS_TO." .
+
+xeo:touchDirection a owl:DatatypeProperty ;
+    rdfs:label "touch direction" ;
+    rdfs:domain xeo:Touchpoint ;
+    rdfs:range xsd:string ;
+    xeo:xeoLayer "observation" ;
+    xeo:termStatus "draft" ;
+    xeo:groundedIn "The activity record's direction or message type (HubSpot hs_email_direction, Smartlead message-history type)" ;
+    dct:description "outbound (we sent it) or inbound (they sent it), as a code from xeos:touchDirection." .
+
+xeo:outreachSequenceRef a owl:DatatypeProperty ;
+    rdfs:label "outreach sequence reference" ;
+    rdfs:range xsd:string ;
+    xeo:domainIncludes xeo:Touchpoint ;
+    xeo:xeoLayer "entity" ;
+    xeo:termStatus "draft" ;
+    dct:description "Identity-key pointer to the automated outreach sequence a message was sent from, in the sending tool: a Smartlead campaign, an Apollo or HubSpot sequence. A pointer only. Not Campaign (delivery work) or marketingCampaignRef (a CRM marketing programme)." .
+
+xeo:outreachStep a owl:DatatypeProperty ;
+    rdfs:label "outreach step" ;
+    rdfs:range xsd:integer ;
+    xeo:domainIncludes xeo:Touchpoint ;
+    xeo:xeoLayer "observation" ;
+    xeo:termStatus "draft" ;
+    xeo:groundedIn "The sending tool's message record" ;
+    dct:description "Which step of the sequence the message was, from 1." .
+
+xeo:replyCategory a owl:DatatypeProperty ;
+    rdfs:label "reply category" ;
+    rdfs:range xsd:string ;
+    xeo:domainIncludes xeo:Touchpoint ;
+    xeo:xeoLayer "interpretation" ;
+    xeo:termStatus "draft" ;
+    dct:description "What an inbound reply means for the outreach, as a code from xeos:replyCategory: interested, meeting_request, information_request, not_interested, out_of_office, wrong_person, do_not_contact or other. Judged by a person, a rule or a model; outcomeJudgedBy says who. A tenant's own categories are mapped to these per tenant." .
+
+# A reply judgment may name who made it, as a call judgment may.
+xeo:outcomeJudgedBy xeo:domainIncludes xeo:Touchpoint .
